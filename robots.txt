@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://compare.laravelfanboy.com/sitemap.xml

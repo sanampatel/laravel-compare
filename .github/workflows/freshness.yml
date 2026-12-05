@@ -1,0 +1,44 @@
+# Runs on the 1st of every month (and on demand). If anything moved — a new Laravel/Goravel/Loco
+# release, a new PHP/Go/Rust version, a package major bump or a dead docs link — it opens or updates
+# one GitHub issue titled "Content freshness review" with the full report.
+name: Freshness check
+
+on:
+  schedule:
+    - cron: "0 9 1 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Validate data
+        run: node scripts/validate.js
+      - name: Check versions and links
+        id: fresh
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set +e
+          node scripts/freshness.mjs --links --out reports/latest.md
+          echo "status=$?" >> "$GITHUB_OUTPUT"
+      - name: Open or update the review issue
+        if: steps.fresh.outputs.status == '1'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          title="Content freshness review"
+          num=$(gh issue list --state open --search "$title in:title" --json number --jq '.[0].number')
+          if [ -n "$num" ]; then
+            gh issue comment "$num" --body-file reports/latest.md
+          else
+            gh issue create --title "$title" --body-file reports/latest.md
+          fi

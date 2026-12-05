@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PHP vs Go vs Rust</title>
+<meta name="description" content="PHP, Go and Rust compared side by side, from basics to advanced, written for PHP developers.">
+<meta property="og:title" content="PHP vs Go vs Rust">
+<meta property="og:description" content="PHP, Go and Rust compared side by side, from basics to advanced, written for PHP developers.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://compare.laravelfanboy.com/">
+<link rel="canonical" href="https://compare.laravelfanboy.com/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23000'/%3E%3Crect x='6' y='8' width='20' height='4' rx='2' fill='%23b8f5d0'/%3E%3Crect x='6' y='14' width='14' height='4' rx='2' fill='%23fff'/%3E%3Crect x='6' y='20' width='17' height='4' rx='2' fill='%23b8f5d0'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@700&display=swap">
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body data-page="lang">
+<header class="top"><div class="wrap">
+<a class="brand" href="index.html"><svg width="24" height="24" viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="7" width="26" height="5" rx="2.5" fill="#b8f5d0"/><rect x="2" y="14" width="18" height="5" rx="2.5" fill="#fff"/><rect x="2" y="21" width="22" height="5" rx="2.5" fill="#b8f5d0"/></svg>Polyglot Artisan</a>
+<nav class="nav" aria-label="Main">
+<a href="index.html" aria-current="page">Languages</a>
+<a href="frameworks.html">Frameworks</a>
+<a href="packages.html">Packages</a>
+<a href="benchmarks.html">Benchmarks</a>
+<a href="toolkit.html">Toolkit</a>
+</nav>
+<button class="kbtn" type="button" data-open-search aria-label="Search everything"><span>Search everything</span><kbd>/</kbd></button>
+</div></header>
+<main>
+<section class="field"><div class="wrap">
+<div style="display:grid;gap:14px"><h1>PHP, Go and Rust, side by side</h1>
+<p class="lede">You already think in PHP. Each topic below shows the same task in all three languages, from first variable to async runtimes, with notes written for PHP developers and links to the exact docs page.</p>
+<div class="row-cta"><a class="btn fill" href="#basics">Start with the basics</a><a class="btn" href="frameworks.html">Compare Laravel for Go and Rust</a></div></div>
+<div class="scroll"><table class="glance stack"><thead><tr><th scope="col"><span class="sr"></span></th><th scope="col"><i class="dot" style="--c:var(--php)"></i>PHP</th><th scope="col"><i class="dot" style="--c:var(--go)"></i>Go</th><th scope="col"><i class="dot" style="--c:var(--rust)"></i>Rust</th></tr></thead><tbody><tr><th scope="row">Typing</th><td data-l="PHP">Dynamic, optional type hints; <code>declare(strict_types=1)</code> per file</td><td data-l="Go">Static, inferred with <code>:=</code>; no implicit conversions</td><td data-l="Rust">Static, inferred; strict, no implicit conversions</td></tr><tr><th scope="row">Runs as</th><td data-l="PHP">Interpreted (OPcache + JIT), one process per request under FPM</td><td data-l="Go">Compiled to one native binary, long-running server</td><td data-l="Rust">Compiled to one native binary, long-running server</td></tr><tr><th scope="row">Memory</th><td data-l="PHP">Refcount + cycle GC, freed at end of request</td><td data-l="Go">Tracing garbage collector</td><td data-l="Rust">Ownership and borrowing; no GC</td></tr><tr><th scope="row">Errors</th><td data-l="PHP">Exceptions, <code>try / catch</code></td><td data-l="Go">Errors are values: <code>if err != nil</code></td><td data-l="Rust"><code>Result&lt;T, E&gt;</code> and the <code>?</code> operator</td></tr><tr><th scope="row">Null</th><td data-l="PHP"><code>null</code>, <code>?-&gt;</code>, <code>??</code></td><td data-l="Go"><code>nil</code> plus zero values</td><td data-l="Rust">No null: <code>Option&lt;T&gt;</code></td></tr><tr><th scope="row">Concurrency</th><td data-l="PHP">Separate processes, queues, Fibers</td><td data-l="Go">Goroutines and channels</td><td data-l="Rust">Threads, <code>async</code>/<code>await</code> with Tokio</td></tr><tr><th scope="row">Packages</th><td data-l="PHP">Composer, Packagist</td><td data-l="Go">Go modules, <code>go get</code></td><td data-l="Rust">Cargo, crates.io</td></tr><tr><th scope="row">Learning curve</th><td data-l="PHP">You already know it</td><td data-l="Go">A weekend to read, a month to be idiomatic</td><td data-l="Rust">Weeks to fight the borrow checker, then it clicks</td></tr><tr><th scope="row">Releases</th><td data-l="PHP">Yearly, each November</td><td data-l="Go">Every six months, February and August</td><td data-l="Rust">Every six weeks</td></tr></tbody></table></div>
+</div></section>
+<div class="wrap ref"><aside class="rail" id="rail" aria-label="Contents"></aside><div id="ref"><p class="empty">Loading topics…</p></div></div>
+</main>
+<footer><div class="wrap">
+<div><b>Polyglot Artisan</b>A side-by-side phrasebook for PHP and Laravel developers learning Go and Rust.</div>
+<div><b>Pages</b><a href="index.html">Languages</a> · <a href="frameworks.html">Frameworks</a> · <a href="packages.html">Packages</a> · <a href="toolkit.html">Toolkit</a> · <a href="benchmarks.html">Benchmarks</a></div>
+<div><b>Keys</b><kbd>/</kbd> search · <kbd>j</kbd> <kbd>k</kbd> next and previous topic. Progress is saved in this browser only.</div>
+<div><b>Accuracy</b>Snippets target PHP 8.4+, Go 1.24+, Rust 2024, Laravel 13, Laravel for Go 0.2 and Laravel for Rust 0.2. Version badges are live from shields.io. Laravel for Go and Laravel for Rust are in beta, so check the linked docs before you ship. <span data-reviewed></span></div>
+</div></footer>
+<script defer src="data/_core.js"></script>
+<script defer src="data/lang-basics.js"></script>
+<script defer src="data/lang-intermediate.js"></script>
+<script defer src="data/lang-advanced.js"></script>
+<script defer src="data/fw-basics.js"></script>
+<script defer src="data/fw-intermediate.js"></script>
+<script defer src="data/fw-advanced.js"></script>
+<script defer src="data/packages.js"></script>
+<script defer src="data/tools.js"></script>
+<script defer src="data/versions.js"></script>
+<script defer src="data/targets.js"></script>
+<script defer src="data/bench.js"></script>
+<script defer src="assets/app.js"></script>
+</body>
+</html>
