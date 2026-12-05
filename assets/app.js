@@ -369,6 +369,14 @@ document.addEventListener('keydown', e => {
 });
 
 /* ---------- boot ---------- */
+// Phones: the nav scrolls sideways. Bring the current page's tab into view and move the edge fade
+// to whichever side has more tabs.
+const nav = $('.nav'), cur = $('.nav a[aria-current]');
+if (nav && cur && nav.scrollWidth > nav.clientWidth) {
+  nav.scrollLeft = cur.offsetLeft - nav.offsetLeft - (nav.clientWidth - cur.offsetWidth) / 2;
+  const edge = () => nav.classList.toggle('end', nav.scrollLeft + nav.clientWidth >= nav.scrollWidth - 4);
+  edge(); nav.addEventListener('scroll', edge, { passive: true });
+}
 const V = PG.versions;
 if (V?.reviewed) {
   const nm = { php: 'PHP', go: 'Go', rust: 'Rust', laravel: 'Laravel', lgo: 'Laravel for Go', lrust: 'Laravel for Rust' };

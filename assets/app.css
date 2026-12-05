@@ -264,6 +264,8 @@ table{font-size:14.5px}
 .glance.stack tr{border-color:var(--fline)}
 .top{position:static}.bar{top:0}html{scroll-padding-top:70px}
 .top .wrap{gap:10px;padding-block:8px}
-.nav{order:3;flex-basis:100%;overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none}
+.nav{order:3;flex-basis:100%;overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none;padding-right:36px;-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 44px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 44px),transparent)}
+.nav.end{-webkit-mask-image:linear-gradient(to left,#000 calc(100% - 44px),transparent);mask-image:linear-gradient(to left,#000 calc(100% - 44px),transparent)}
+.nav::-webkit-scrollbar{display:none}
 .nav a{flex:none;padding:8px 9px;font-size:14.5px}
 .kbtn{margin-left:auto}}
