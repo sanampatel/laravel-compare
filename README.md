@@ -56,4 +56,4 @@ This is an open-source project and pull requests are welcome. See `CONTRIBUTING.
 
 ## Licence
 
-MIT, see `LICENSE`.
+MIT, see `LICENSE`. The fonts in `assets/fonts/` (Inter, JetBrains Mono, Space Grotesk) are under the SIL Open Font License 1.1.
