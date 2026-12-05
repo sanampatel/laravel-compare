@@ -11,8 +11,8 @@ first so we can agree on the shape.
 - **Written for PHP developers.** The `why` text and notes explain Go and Rust in terms of what a
   PHP or Laravel developer already knows.
 - **Accurate for the stated versions.** Snippets target the versions in `data/targets.js`
-  (PHP 8.4, Go 1.24, Rust 1.85 / 2024 edition, Laravel 13, Laravel Go 0.2, Laravel Rust 0.2).
-  If a snippet needs something newer, add `since: { go: '1.25' }` to the topic. New-version features
+  (PHP 8.4, Go 1.26, Rust 1.85 / 2024 edition, Laravel 13, Laravel Go 0.2, Laravel Rust 0.2).
+  If a snippet needs something newer, add `since: { go: '1.27' }` to the topic. New-version features
   go in a short "New in …" tip, with a link to the official release notes.
 - **Link the docs.** Every topic links the exact official docs page for each column.
 - **No build step, no npm.** The site is plain HTML, CSS and JS; keep it that way.

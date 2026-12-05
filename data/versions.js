@@ -13,7 +13,7 @@ PG.versions = {
   },
   "stack": {
     "php": "8.4.0",
-    "go": "go1.24.0",
+    "go": "go1.26.0",
     "rust": "1.85.0",
     "laravel": "v13.45.0",
     "lgo": "v0.2.0",

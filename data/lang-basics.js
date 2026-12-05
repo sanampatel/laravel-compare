@@ -742,10 +742,13 @@ PG.level('lang', {
           $city = $user?->address?->city;  // null if any link is null
         `,
         go: C`
-          type User struct{ Name string }
+          type User struct {
+              Name string
+              Nick *string // optional field: nil when unset
+          }
 
           func findUser(id int) *User { // pointer can be nil
-              if id == 1 { return &User{Name: "Ada"} }
+              if id == 1 { return &User{Name: "Ada", Nick: new("ada")} }
               return nil
           }
 
@@ -788,7 +791,7 @@ PG.level('lang', {
         { k: 'go', t: 'Zero values replace most nulls: `""`, `0`, `false`, empty struct. Use a pointer (`*string`) or a `sql.Null*` type only when you must tell "unset" apart from zero.' },
         { k: 'rust', t: '`Option<T>` is an enum: `Some(value)` or `None`. Learn `map`, `unwrap_or`, `and_then`, `if let` and `?`. Avoid `.unwrap()` outside tests and prototypes.' },
         { k: 'warn', t: 'Go nil pointer dereference is a runtime panic, the equivalent of PHP\'s "Call to a member function on null". Rust rules this out at compile time.' },
-        { k: 'tip', t: 'New in Go 1.26: `new` accepts an expression, so an optional pointer field fills in one step: `User{Nick: new("ada")}` instead of a temporary variable.' },
+        { k: 'go', t: '`new("ada")` makes a pointer to a copy of the value, so an optional pointer field fills in one step without a temporary variable.' },
       ],
       docs: [
         { k: 'php', t: 'Nullsafe operator', u: 'https://www.php.net/manual/en/language.oop5.basic.php#language.oop5.basic.nullsafe' },

@@ -54,7 +54,7 @@ PG.level('lang', {            // page key: 'lang' (columns php, go, rust) or 'fw
 ### Code rules
 - Inside C\`...\`: write a backtick as \\\` (Go struct tags!) and a `${` as `\${`. Backslashes are kept literally, so write `"\n"` normally.
 - Prose strings (`why`, `notes[].t`, `blurb`) use normal '...' or "..." quotes. Inline code in prose uses `backticks`, **bold** allowed. No HTML.
-- Snippets: 6–28 lines each, idiomatic, compile-correct, current versions: PHP 8.4/8.5, Go 1.24+ (generics, `for i := range 10`, `net/http` method patterns), Rust 2024 edition; Laravel 13 (PHP), Laravel Go (`go.laravel.com` v0.2), Laravel Rust (`laravel-rust` crate 0.2, Axum underneath). Check `data/versions.js` for the exact versions last reviewed.
+- Snippets: 6–28 lines each, idiomatic, compile-correct, current versions: PHP 8.4/8.5, Go 1.26+ (generics, `for i := range 10`, `net/http` method patterns), Rust 2024 edition; Laravel 13 (PHP), Laravel Go (`go.laravel.com` v0.2), Laravel Rust (`laravel-rust` crate 0.2, Axum underneath). Check `data/versions.js` for the exact versions last reviewed.
 - The three snippets in a topic do **the same task** so they can be read row by row. Use a small shared domain (users, posts, orders).
 - Go snippets may omit `package main`/imports only when obvious; show imports when they teach something. Rust likewise.
 - Put the key comparison in short trailing comments, not long comment blocks.

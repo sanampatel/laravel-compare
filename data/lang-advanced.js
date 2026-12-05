@@ -72,7 +72,7 @@ PG.level('lang', {
         { k: 'php', t: 'Memory leaks rarely hurt in PHP-FPM because each request starts clean. They matter in **Octane**, queue workers and long-running daemons, which behave like Go and Rust processes.' },
         { k: 'go', t: 'Returning a pointer to a local variable is fine in Go: the compiler moves it to the heap. Fewer heap allocations means less GC work, so `-benchmem` allocation counts are worth watching.' },
         { k: 'rust', t: 'Assignment **moves** heap data such as `String` and `Vec`. Types that are `Copy` (integers, `bool`, `char`) are copied instead. Use `.clone()` when you really want a second copy.' },
-        { k: 'tip', t: 'New in Go 1.26: the **Green Tea** garbage collector (an experiment in 1.25) is on by default, cutting GC overhead for programs that allocate many small objects.' },
+        { k: 'go', t: 'The **Green Tea** garbage collector is on by default; it cuts GC overhead for programs that allocate many small objects.' },
       ],
       docs: [
         { k: 'php', t: 'Garbage collection', u: 'https://www.php.net/manual/en/features.gc.php' },
@@ -244,11 +244,9 @@ PG.level('lang', {
           	var wg sync.WaitGroup
 
           	for _, f := range files {
-          		wg.Add(1)
-          		go func() { // goroutine: starts with a ~2 KB stack
-          			defer wg.Done()
+          		wg.Go(func() { // goroutine: starts with a ~2 KB stack
           			results <- importCSV(f) // send on the channel
-          		}()
+          		})
           	}
           	wg.Wait()
           	close(results)
@@ -281,7 +279,7 @@ PG.level('lang', {
       },
       notes: [
         { k: 'go', t: '"Do not communicate by sharing memory; share memory by communicating." Channels carry ownership of data between goroutines. Run tests with `go test -race` to catch the races they do not cover.' },
-        { k: 'go', t: 'Since Go 1.22 each loop iteration has its own `f`, so capturing it in a goroutine is safe. Go 1.25 also added `wg.Go(func(){...})`, which does the `Add`/`Done` for you.' },
+        { k: 'go', t: 'Each loop iteration has its own `f`, so capturing it in a goroutine is safe. `wg.Go` starts the goroutine and does the `Add`/`Done` bookkeeping for you.' },
         { k: 'rust', t: 'The `Send` and `Sync` marker traits decide what may cross threads. Trying to move an `Rc` into `thread::spawn` is a **compile error**, not a production bug.' },
         { k: 'tip', t: 'For CPU-bound parallel loops in Rust, the `rayon` crate turns `.iter()` into `.par_iter()` with no other changes.' },
       ],
@@ -706,8 +704,7 @@ PG.level('lang', {
 
           func columns(v any) {
           	t := reflect.TypeOf(v)
-          	for i := range t.NumField() {
-          		f := t.Field(i)
+          	for f := range t.Fields() { // iterator over the struct's fields
           		fmt.Println(f.Name, "->", f.Tag.Get("db")) // Name -> user_name
           	}
           }
@@ -749,7 +746,6 @@ PG.level('lang', {
         { k: 'go', t: 'Struct tags are plain strings: a typo such as `jsn:"name"` compiles silently. `go vet` catches malformed tags, but not misspelled keys.' },
         { k: 'rust', t: 'Procedural macros (`#[derive(Serialize)]`, `#[tokio::main]`, `sqlx::query!`) are small compiler plugins published as crates. Run `cargo expand` to see the code they generate.' },
         { k: 'tip', t: 'Laravel’s magic (Eloquent attributes, facades, `__call`) is all runtime reflection. Go replaces it with explicit code or generators; Rust replaces it with macros and traits.' },
-        { k: 'tip', t: 'New in Go 1.26: `reflect.Type.Fields()` returns an iterator, so the loop above can be `for f := range t.Fields()`.' },
       ],
       docs: [
         { k: 'php', t: 'Attributes', u: 'https://www.php.net/manual/en/language.attributes.php' },
@@ -865,7 +861,7 @@ PG.level('lang', {
           // sum_test.go — run: go test -bench=. -benchmem -cpuprofile=cpu.out
           func BenchmarkSum(b *testing.B) {
           	orders := make([]Order, 10_000)
-          	for b.Loop() { // Go 1.24+; older code: for i := 0; i < b.N; i++
+          	for b.Loop() { // older code: for i := 0; i < b.N; i++
           		Sum(orders)
           	}
           }
@@ -1031,7 +1027,7 @@ PG.level('lang', {
         { k: 'go', t: 'A typical Go API image is 10–30 MB on distroless with no shell, compared with several hundred MB for a PHP image. It starts in milliseconds, which suits scale-to-zero platforms.' },
         { k: 'rust', t: 'Rust release builds are slow, often minutes. Cache `~/.cargo/registry` and `target/` in CI, or use `cargo-chef` in Docker to cache the dependency layer.' },
         { k: 'warn', t: 'Do not run `php artisan config:cache` while building the image unless the build has the real environment. It bakes in whatever `.env` values it sees at build time.' },
-        { k: 'tip', t: 'New in Go 1.25: on Linux, `GOMAXPROCS` defaults to the container’s CPU limit (cgroup), so Go in Docker or Kubernetes no longer needs `automaxprocs`.' },
+        { k: 'go', t: 'On Linux, `GOMAXPROCS` follows the container’s CPU limit (cgroup), so Go in Docker or Kubernetes needs no `automaxprocs`.' },
       ],
       docs: [
         { k: 'php', t: 'FrankenPHP: Docker', u: 'https://frankenphp.dev/docs/docker/' },

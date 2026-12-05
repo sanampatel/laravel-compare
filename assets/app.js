@@ -105,7 +105,7 @@ function versionsHTML(keys, title = 'Versions covered') {
   const T = (PG.targets || []).filter(t => keys.includes(t.k)); if (!T.length) return '';
   const L = PG.versions?.latest || {}, when = fmtDate(PG.versions?.reviewed);
   return `<section class="vers" aria-label="${esc(title)}"><h2>${esc(title)}</h2>
-    <p class="vlede">Code is written for the versions below and works on anything newer unless a snippet carries a version tag such as <span class="since">Go 1.25+</span>.${when ? ` Latest releases checked ${esc(when)}.` : ''}</p>
+    <p class="vlede">Code is written for the versions below and works on anything newer unless a snippet carries a version tag such as <span class="since">Go 1.27+</span>.${when ? ` Latest releases checked ${esc(when)}.` : ''}</p>
     <div class="vgrid">${T.map(t => `<div class="vcard"><h3>${dot(t.k)}${esc(t.name)}</h3>
       <dl><div><dt>Written for</dt><dd>${esc(t.written)}</dd></div><div><dt>Latest release</dt><dd>${L[t.k] ? esc(clean(L[t.k])) : '–'}</dd></div><div class="w"><dt>Works on</dt><dd>${esc(t.runs)}</dd></div></dl>
       <p>${md(t.note)} <a href="${esc(t.docs)}" target="_blank" rel="noopener">Release notes</a></p></div>`).join('')}</div></section>`;

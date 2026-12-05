@@ -452,21 +452,23 @@ PG.level('lang', {
           }
         `,
         go: C`
-          var ErrNotFound = errors.New("not found") // sentinel error
+          type UserNotFound struct{ ID int } // a typed error
+
+          func (e *UserNotFound) Error() string { return fmt.Sprintf("user %d not found", e.ID) }
 
           func FindUser(id int) (string, error) {
               users := map[int]string{1: "Ada"}
               name, ok := users[id]
               if !ok {
-                  return "", fmt.Errorf("user %d: %w", id, ErrNotFound) // wrap
+                  return "", fmt.Errorf("lookup: %w", &UserNotFound{ID: id}) // wrap
               }
               return name, nil
           }
 
           func main() {
               name, err := FindUser(2)
-              if errors.Is(err, ErrNotFound) { // searches the wrap chain
-                  fmt.Println("Not found:", err) // user 2: not found
+              if e, ok := errors.AsType[*UserNotFound](err); ok { // catch (UserNotFound $e)
+                  fmt.Println("Not found:", e.ID) // searches the wrap chain
                   return
               }
               fmt.Println(name)
@@ -502,7 +504,7 @@ PG.level('lang', {
         `,
       },
       notes: [
-        { k: 'go', t: "`if err != nil { return ..., err }` is normal Go, not a smell. Wrap with `%w` to add context; use `errors.As(err, &target)` (or, new in Go 1.26, `target, ok := errors.AsType[*MyErr](err)`) to pull out a typed error, like `catch (UserNotFound $e)`." },
+        { k: 'go', t: "`if err != nil { return ..., err }` is normal Go, not a smell. Wrap with `%w` to add context; `errors.AsType` pulls a typed error out of the chain. For a fixed error value, declare a sentinel (`var ErrNotFound = errors.New(\"not found\")`) and test it with `errors.Is(err, ErrNotFound)`." },
         { k: 'go', t: "`panic`/`recover` exist but are for programmer bugs, not control flow. Do not use them as exceptions." },
         { k: 'rust', t: "`?` converts and returns the error for you. `.unwrap()` and `.expect()` crash on `Err`: fine in tests and prototypes, a bug in production paths." },
         { k: 'tip', t: "Real Rust projects drop the boilerplate above: `thiserror` derives error enums for libraries, `anyhow` gives apps one catch-all error with context." },
@@ -633,7 +635,7 @@ PG.level('lang', {
           // go.mod
           module example.com/shop
 
-          go 1.24
+          go 1.26
 
           require github.com/go-chi/chi/v5 v5.5.0
 
@@ -641,7 +643,7 @@ PG.level('lang', {
 
           // go.sum holds checksums: commit it.
           // Modules are cached in $GOPATH/pkg/mod, no vendor/ by default.
-          // Dev tools (Go 1.24+): go get -tool <pkg>, then go tool <name>
+          // Dev tools: go get -tool <pkg>, then go tool <name>
         `,
         rust: C`
           # $ cargo new shop
@@ -1102,7 +1104,7 @@ PG.level('lang', {
         `,
       },
       notes: [
-        { k: 'go', t: "There is no assertion library in std; `if got != want { t.Errorf(...) }` is idiomatic. `testify` is the popular add-on. Benchmarks are `func BenchmarkX(b *testing.B)` with a `for b.Loop() { ... }` body (Go 1.24+)." },
+        { k: 'go', t: "There is no assertion library in std; `if got != want { t.Errorf(...) }` is idiomatic. `testify` is the popular add-on. Benchmarks are `func BenchmarkX(b *testing.B)` with a `for b.Loop() { ... }` body." },
         { k: 'rust', t: "Unit tests live in the same file; integration tests go in `tests/`; code examples in `///` doc comments run as doc tests too." },
         { k: 'tip', t: "Useful flags: `go test -race -cover ./...` and `cargo test -- --nocapture` (show `println!` output)." },
       ],

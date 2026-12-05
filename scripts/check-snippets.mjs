@@ -80,7 +80,7 @@ const goCheck = (id, code) => {
   const importBlock = (code.match(/import\s*\(([\s\S]*?)\)/) || [, ''])[1] + ' ' + (code.match(/^import\s+"[^"]+"/m) || [''])[0];
   const stdlibOnly = ![...importBlock.matchAll(/"([^"]+)"/g)].some(m => m[1].includes('.'));
   if (/^package main/m.test(code) && /func main\(/.test(code) && stdlibOnly) {
-    fs.writeFileSync(path.join(dir, 'go.mod'), 'module snip\n\ngo 1.24\n');
+    fs.writeFileSync(path.join(dir, 'go.mod'), 'module snip\n\ngo 1.26\n');
     return run('go', ['build', '-o', os.devNull, '.'], { cwd: dir, env: { ...process.env, GOFLAGS: '-mod=mod', GOTOOLCHAIN: 'local' } });
   }
   return null;

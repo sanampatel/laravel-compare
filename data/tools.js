@@ -151,7 +151,7 @@ PG.tools = {
   cli: [
     { task: "Start a project", php: "`composer init`", go: "`go mod init example.com/app`", rust: "`cargo new app`" },
     { task: "Add a dependency", php: "`composer require vendor/pkg`", go: "`go get example.com/pkg@latest`", rust: "`cargo add pkg`" },
-    { task: "Add a dev dependency / tool", php: "`composer require --dev pestphp/pest`", go: "`go get -tool golang.org/x/tools/cmd/stringer` (Go 1.24+)", rust: "`cargo add --dev mockall`" },
+    { task: "Add a dev dependency / tool", php: "`composer require --dev pestphp/pest`", go: "`go get -tool golang.org/x/tools/cmd/stringer`", rust: "`cargo add --dev mockall`" },
     { task: "Remove a dependency", php: "`composer remove vendor/pkg`", go: "Delete the import, then `go mod tidy`", rust: "`cargo remove pkg`" },
     { task: "Install from lockfile", php: "`composer install`", go: "`go mod download`", rust: "`cargo fetch` (or just `cargo build`)" },
     { task: "Update dependencies", php: "`composer update`", go: "`go get -u ./...` then `go mod tidy`", rust: "`cargo update` (compatible versions)" },
