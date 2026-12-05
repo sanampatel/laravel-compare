@@ -43,6 +43,7 @@ PG.level('lang', {            // page key: 'lang' (columns php, go, rust) or 'fw
       ],
       tags: ['let', 'mut', 'const', ':='],   // extra search words (optional)
       since: { go: '1.22' },               // optional: minimum version a snippet needs, when newer than the page baseline
+      norun: ['php'],                       // optional: columns whose snippet cannot run in the online playground (needs packages, files, a DB or a server)
       excerpt: ['lgo'],                    // optional: columns that are deliberate excerpts (file trees, config fragments); the snippet checker skips them
     },
   ],

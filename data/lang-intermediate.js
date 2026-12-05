@@ -515,7 +515,7 @@ PG.level('lang', {
       tags: ['exception', 'try', 'catch', 'throw', 'error', 'result', '?', 'panic', 'thiserror', 'anyhow'],
     },
     {
-      id: 'modules',
+      id: 'modules', norun: ['rust'], // needs packages, files, a database or a server: no playground button
       title: 'Namespaces, packages and modules',
       why: "PHP maps namespaces to folders through Composer's PSR-4 autoloader. In Go a directory **is** a package, imported by module path. In Rust you declare the module tree yourself with `mod`, and files are not loaded unless declared.",
       code: {
@@ -677,7 +677,7 @@ PG.level('lang', {
       tags: ['composer', 'go mod', 'cargo', 'packagist', 'crates.io', 'lock file', 'semver'],
     },
     {
-      id: 'generics',
+      id: 'generics', norun: ['php'], // needs packages, files, a database or a server: no playground button
       title: 'Generics',
       why: "PHP has generics only in docblocks, checked by PHPStan or Psalm and ignored at runtime. Go and Rust check type parameters in the compiler; Rust adds trait bounds that say what a type must be able to do.",
       code: {
@@ -778,7 +778,7 @@ PG.level('lang', {
       tags: ['generics', 'template', 'type parameter', 'constraint', 'trait bound', 'where', 'any'],
     },
     {
-      id: 'collections-fp',
+      id: 'collections-fp', norun: ['php'], // needs packages, files, a database or a server: no playground button
       title: 'Map, filter, reduce and collections',
       why: "PHP has `array_map`/`array_filter` and Laravel's fluent `collect()`. Go prefers plain loops plus helpers from the `slices` and `maps` packages. Rust iterator chains read almost exactly like Laravel collections and compile to tight loops.",
       code: {
@@ -950,7 +950,7 @@ PG.level('lang', {
       tags: ['json', 'json_encode', 'json_decode', 'marshal', 'unmarshal', 'serde', 'struct tags'],
     },
     {
-      id: 'files',
+      id: 'files', norun: ['php', 'rust'], // needs packages, files, a database or a server: no playground button
       title: 'Reading and writing files',
       why: "Same three moves in each language: read a whole file, append to one, and stream a big file line by line. Go cleans up with `defer`; Rust closes the file automatically when it goes out of scope.",
       code: {
@@ -1031,7 +1031,7 @@ PG.level('lang', {
       tags: ['file', 'fopen', 'file_get_contents', 'os.ReadFile', 'bufio', 'BufReader', 'defer', 'io'],
     },
     {
-      id: 'testing',
+      id: 'testing', norun: ['php'], // needs packages, files, a database or a server: no playground button
       title: 'Unit testing',
       why: "PHP needs PHPUnit or Pest from Composer. Go and Rust ship a test runner in the toolchain: `go test` finds `_test.go` files, and `cargo test` runs `#[test]` functions that usually sit next to the code they test.",
       code: {
@@ -1114,7 +1114,7 @@ PG.level('lang', {
       tags: ['test', 'phpunit', 'pest', 'go test', 'cargo test', 'assert', 'table-driven', 'tdd'],
     },
     {
-      id: 'dates-time',
+      id: 'dates-time', norun: ['rust'], // needs packages, files, a database or a server: no playground button
       title: 'Dates, times and durations',
       why: "PHP has `DateTimeImmutable` built in and Laravel adds Carbon. Go's `time` package formats with a reference date instead of `Y-m-d` letters. Rust's standard library only has durations and instants; calendar dates come from `chrono` or `jiff`.",
       code: {

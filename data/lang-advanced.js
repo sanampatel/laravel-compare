@@ -82,7 +82,7 @@ PG.level('lang', {
       tags: ['gc', 'garbage collector', 'ownership', 'move', 'drop', 'heap', 'stack', 'escape analysis', 'refcount'],
     },
     {
-      id: 'borrowing',
+      id: 'borrowing', norun: ['php'], // needs packages, files, a database or a server: no playground button
       title: 'References, pointers & borrowing',
       why: 'PHP passes arrays by value (copy-on-write) and objects by handle, with `&` as an escape hatch. Go makes you choose between a value and a pointer. Rust lends values out as `&` (shared, read-only) or `&mut` (exclusive) borrows, and the compiler checks every one.',
       code: {
@@ -148,7 +148,7 @@ PG.level('lang', {
       tags: ['&', '&mut', 'pointer', '*', 'lifetime', "'a", 'borrow checker', 'by reference', 'copy-on-write'],
     },
     {
-      id: 'smart-pointers',
+      id: 'smart-pointers', norun: ['php'], // needs packages, files, a database or a server: no playground button
       title: 'Shared data & smart pointers',
       why: 'In PHP every object variable is already a shared handle. In Go, pointers and slices share data and the GC cleans up. Rust makes sharing explicit with wrapper types: `Box` (heap), `Rc`/`Arc` (shared ownership) and `RefCell`/`Mutex` (mutation through a shared handle).',
       code: {
@@ -217,7 +217,7 @@ PG.level('lang', {
       tags: ['Box', 'Rc', 'Arc', 'RefCell', 'Weak', 'WeakMap', 'clone', 'slice aliasing'],
     },
     {
-      id: 'concurrency',
+      id: 'concurrency', norun: ['php'], // needs packages, files, a database or a server: no playground button
       title: 'Concurrency: processes, goroutines, threads',
       why: 'PHP gets parallelism from many processes: FPM workers, `pcntl_fork` or queue workers. Go starts thousands of cheap goroutines that talk over channels. Rust uses OS threads with channels, and the compiler refuses to build code that has a data race.',
       code: {
@@ -293,7 +293,7 @@ PG.level('lang', {
       tags: ['goroutine', 'go func', 'channel', 'chan', 'WaitGroup', 'thread', 'spawn', 'mpsc', 'pcntl_fork', 'parallel', 'Send', 'Sync'],
     },
     {
-      id: 'async',
+      id: 'async', norun: ['php'], // needs packages, files, a database or a server: no playground button
       title: 'Async I/O',
       why: 'PHP 8.1 Fibers let libraries such as Amp and ReactPHP run many I/O calls on one thread. Go has no async/await: goroutines block cheaply and the runtime handles the waiting. Rust has `async`/`await` built into the language, but you choose a runtime such as Tokio to run it.',
       code: {
@@ -452,7 +452,7 @@ PG.level('lang', {
       tags: ['mutex', 'lock', 'RwLock', 'atomic', 'sync.Once', 'OnceLock', 'flock', 'Cache::lock', 'race condition'],
     },
     {
-      id: 'cancellation',
+      id: 'cancellation', norun: ['php'], // needs packages, files, a database or a server: no playground button
       title: 'Timeouts & cancellation',
       why: 'PHP has a script-wide `set_time_limit` and per-call client timeouts. Go passes a `context.Context` down every call chain so work can be cancelled or given a deadline. In Rust, dropping a future cancels it, and `tokio::time::timeout`, `select!` and `CancellationToken` give you control over when.',
       code: {
@@ -535,7 +535,7 @@ PG.level('lang', {
       tags: ['timeout', 'context', 'WithTimeout', 'cancel', 'deadline', 'select!', 'CancellationToken', 'set_time_limit'],
     },
     {
-      id: 'http-server',
+      id: 'http-server', norun: ['php', 'rust'], // needs packages, files, a database or a server: no playground button
       title: 'HTTP server from scratch',
       why: 'In PHP the web server (FPM, FrankenPHP or `php -S`) starts your script once per request. In Go and Rust your program is the server: it binds a port and lives for days. Go’s standard library has had method and path-parameter routing since 1.22. In Rust, `axum` is the usual choice.',
       code: {
@@ -600,7 +600,7 @@ PG.level('lang', {
       tags: ['net/http', 'ServeMux', 'axum', 'router', 'php -S', 'ListenAndServe', 'PathValue', 'web server'],
     },
     {
-      id: 'database',
+      id: 'database', norun: ['php'], // needs packages, files, a database or a server: no playground button
       title: 'Talking to a database',
       why: 'PDO, `database/sql` and `sqlx` all play the same part: one connection API, prepared statements and transactions. The difference is how rows come back. PHP gives you arrays, Go makes you `Scan` columns into variables, and Rust maps rows onto a struct, optionally checking the SQL at compile time.',
       code: {
@@ -843,7 +843,7 @@ PG.level('lang', {
       tags: ['__toString', 'Stringable', 'JsonSerializable', 'Stringer', 'io.Reader', 'io.Writer', 'Display', 'From', 'Into', 'TryFrom', 'magic methods'],
     },
     {
-      id: 'performance',
+      id: 'performance', norun: ['php'], // needs packages, files, a database or a server: no playground button
       title: 'Benchmarking & profiling',
       why: 'For PHP, performance mostly means OPcache, fewer queries and a profiler such as Blackfire or SPX. Go has benchmarks and `pprof` built into its toolchain. Rust is fast only when built with `--release`, and it is measured with `criterion` and flamegraphs.',
       code: {

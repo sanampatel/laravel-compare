@@ -117,7 +117,7 @@ function renderRef(page) {
     const cells = cols.map(c => {
       const code = t.code?.[c.k] || '';
       codeStore.set(`${key}:${c.k}`, code);
-      const run = runLink(code, c.hl, page);
+      const run = (t.norun || []).includes(c.k) ? null : runLink(code, c.hl, page);
       const since = t.since?.[c.k] ? `<span class="since" title="Needs ${esc(NAMES[c.k])} ${esc(t.since[c.k])} or newer">${esc(NAMES[c.k].replace('Laravel for ', ''))} ${esc(t.since[c.k])}+</span>` : '';
       return `<section class="cell" data-col="${c.k}"><div class="ch"><span class="nm">${dot(c.k)}${NAMES[c.k]}${since}</span>`
         + `<button class="ibtn" type="button" data-copy="${key}:${c.k}">Copy</button>`
