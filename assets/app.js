@@ -109,7 +109,7 @@ function renderRef(page) {
   const savedCols = store.get('cols:' + page, all);
   let vis = savedCols.filter(k => all.includes(k)); if (!vis.length || vis.length !== savedCols.length) vis = all; // reset when saved columns no longer exist
   let active = store.get('tab:' + page, vis[0]); if (!all.includes(active)) active = vis[0];
-  let lvl = 'all', q = '', hideDone = store.get('hideDone', false), wrapCode = store.get('wrap', matchMedia('(max-width: 760px)').matches);
+  let lvl = 'all', q = '', hideDone = store.get('hideDone', false), wrapCode = store.get('wrap', true);
   const done = new Set(store.get('done', []));
 
   const topicHTML = (l, t) => {
@@ -167,7 +167,7 @@ function renderRef(page) {
     $$('#lvls .chip').forEach(b => b.setAttribute('aria-pressed', b.dataset.lvl === lvl));
     $$('#colsel .chip').forEach(b => b.setAttribute('aria-pressed', vis.includes(b.dataset.col)));
     $('#hd').setAttribute('aria-pressed', hideDone);
-    $('#wr').setAttribute('aria-pressed', wrapCode); document.body.classList.toggle('wrapcode', wrapCode);
+    $('#wr').setAttribute('aria-pressed', wrapCode); document.body.classList.toggle('nowrap', !wrapCode);
     if (!vis.includes(active)) active = vis[0];
     const words = q.toLowerCase().split(/\s+/).filter(Boolean);
     let shown = 0;
