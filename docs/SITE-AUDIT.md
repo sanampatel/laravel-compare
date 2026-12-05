@@ -113,8 +113,8 @@ The content is current. The latest versions it lists (PHP 8.6.0, Go 1.27.4, Rust
     - Problem: The badge reads GitHub tags and golang/perf has none, so it renders "no tags found".
     - Fix: Drop the version badge for this module or use a pkg.go.dev reference badge.
     - Done when: None of the 318 badges on /packages shows an error.
-- [ ] **P2-05 · Product names differ from Laravel's own (Decision needed)**  
-  _Status: decision needed (not changed). The second audit checked both names against the official sites and says to keep them._
+- [x] **P2-05 · Product names differ from Laravel's own (Decision needed)**  
+  _Status: decided 2026-12-05: switch to Laravel's names. Renamed to Laravel Go and Laravel Rust everywhere visible; the longer names appear once in the /frameworks intro and still work in search. URLs, anchors and data keys unchanged. Fixed in 1f4ba14, 447af48._
     - Where: every page, including titles and meta descriptions.
     - Problem: The site says "Laravel for Go" and "Laravel for Rust". Laravel's site and blog titles say "Laravel Go" and "Laravel Rust"; "for" only appears in the blog URL slugs. People will search for the official names.
     - Fix: If the owner agrees, rename to "Laravel Go" and "Laravel Rust", mentioning the longer form once on /frameworks.
@@ -273,6 +273,12 @@ axe-core 4.14 (WCAG 2.2 AA rules, light and dark themes, all five pages) found n
     - Problem: The first Tab lands on the logo, so keyboard users pass through the header on every page.
     - Fix: Add a "Skip to content" link that appears on focus and targets `main`.
     - Done when: The first Tab on each page shows the skip link.
+- [x] **P2-16 · Code blocks became 120 duplicate landmarks (regression from P2-14)**
+  _Status: fixed in 6a96439._
+    - Where: every `<pre>` in the topic cards on / and /frameworks.
+    - Problem: each block was `role="region"` labelled only "PHP code", "Go code" or "Rust code", so axe reported `landmark-unique` and each page exposed 120 landmarks to screen readers.
+    - Fix: `role="group"` (still `tabindex="0"`) with a label that names the topic, e.g. "Go code: Error handling".
+    - Done when: axe reports no `landmark-unique` or `scrollable-region-focusable`, code blocks are not landmarks, and a code block still scrolls with the arrow keys after Tab. Verified at 1440 and 375 px.
 
 ## Missing features and elements
 
@@ -320,14 +326,14 @@ These additions would round the site out. They are all P3, so treat them as a ba
     - Problem: Readers can't check or reuse the numbers, and the planned Laravel Cloud run is only a promise in the text.
     - Fix: Offer the results from data/bench.js as JSON and CSV downloads, and link the load-test scripts if they can be published.
     - Done when: The page has working download links.
-- [ ] **P3-29 · No about, contact or privacy details (Decision needed)**  
-  _Status: decision needed. The footer now names the author with X and LinkedIn links; there is still no about or privacy page._
+- [x] **P3-29 · No about, contact or privacy details (Decision needed)**  
+  _Status: decided 2026-12-05: footer line only, no separate page. Confirmed no cookies, no `Set-Cookie` and no third-party requests, then added "No analytics, cookies or third-party requests. Your progress stays in this browser." to every footer, including the 404 page. Fixed in 45a099e._
     - Where: footer and a new /about page.
     - Problem: The site doesn't say who maintains it, how to get in touch, or that it stores progress in localStorage. It doesn't link to laravelfanboy.com either.
     - Fix: The owner supplies the details; then add a short /about page and footer links.
     - Done when: The footer links to About, contact and privacy information.
-- [ ] **P3-30 · The newest language features are tips, not topics (Decision needed)**  
-  _Status: decision needed (not changed)._
+- [x] **P3-30 · The newest language features are tips, not topics (Decision needed)**  
+  _Status: decided 2026-12-05: raise the Languages page's Go baseline to 1.26 instead of adding topics. `wg.Go`, `new(expr)`, `errors.AsType` and `reflect.Type.Fields()` are now in the snippets; Go 1.25/1.26 "New in" notes became plain statements; Go 1.27 tips stay. Fixed in 98ddc18._
     - Where: Languages page.
     - Problem: PHP 8.5's pipe operator, PHP 8.6 partial function application, Go 1.27 generic methods and `encoding/json/v2` appear only as "New in" notes, and Rust 1.100's newly stable never type isn't covered. data/versions.js keeps these releases flagged until the content covers them.
     - Fix: The owner decides whether to raise the baseline versions or add dedicated topics.
@@ -349,6 +355,8 @@ The audit ran on December 5, 2026 against the live site (last deployed 20:07 UTC
 | Performance | Navigation timing, transfer size, layout shift | About 1 s to load and 160 KB transferred per page; layout shift 0.27 on two pages (P2-11) |
 | HTTP | Status codes, redirects, headers, 404, robots.txt, sitemap.xml | See the SEO section |
 | Content spot checks | Latest versions and Laravel beta dates against official sources | Versions correct; one wrong date (P1-01) |
+
+**Resolved (2026-12-05):** this was the redirect loop reported in the second audit. The domain now points straight at Vercel (DNS only), HTTPS returns 200 and HTTP gives one 308 to HTTPS. Original note follows.
 
 Not confirmed: in the owner's own Chrome, the site loaded once and then every page on the domain showed a Chrome error page, even in new tabs and with a cache-busting URL. Other sites, curl and a clean headless Chrome loaded it normally, and the error code couldn't be read. The failures began a few minutes after the first load, close to the 20:07 UTC deploy. If returning visitors report the same, check Vercel's firewall and request logs for that window.
 
