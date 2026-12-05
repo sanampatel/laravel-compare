@@ -236,7 +236,7 @@ const slug = s => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^
 function renderPackages() {
   const main = $('#pkgs'); if (!main) return;
   const cats = PG.packages || [];
-  main.innerHTML = `<div class="bar"><div class="seg scroll">${cats.map(c => `<a class="chip" href="#c-${slug(c.cat)}" style="text-decoration:none">${esc(c.cat)}</a>`).join('')}<a class="chip" href="#laravel-map" style="text-decoration:none">Laravel ecosystem map</a></div>
+  main.innerHTML = `<div class="bar static"><div class="seg scroll">${cats.map(c => `<a class="chip" href="#c-${slug(c.cat)}" style="text-decoration:none">${esc(c.cat)}</a>`).join('')}<a class="chip" href="#laravel-map" style="text-decoration:none">Laravel ecosystem map</a></div>
     <input class="filter" id="pq" type="search" placeholder="Filter packages…" aria-label="Filter packages"></div>`
     + cats.map(c => `<section class="cat" id="c-${slug(c.cat)}"><h2>${esc(c.cat)}</h2>${c.note ? `<p>${md(c.note)}</p>` : ''}
       <div class="scroll"><table class="tbl stack"><thead><tr><th>Need</th><th>${dot('php')}PHP</th><th>${dot('go')}Go</th><th>${dot('rust')}Rust</th></tr></thead><tbody>
@@ -264,7 +264,7 @@ function renderTools() {
     ${(rows || []).map(r => `<tr><th>${md(r[first])}</th>${keys.map((k, i) => `<td data-l="${heads[i + 1]}">${md(r[k] || '')}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
   const sec = (id, title, lede, body) => `<section class="sec" id="${id}"><header><h2>${title}</h2><p>${lede}</p></header>${body}</section>`;
   const kinds = [...new Set((T.resources || []).map(r => r.k))];
-  main.innerHTML = `<div class="bar"><div class="seg scroll">
+  main.innerHTML = `<div class="bar static"><div class="seg scroll">
       ${[['versions', 'Versions'], ['rosetta', 'Rosetta map'], ['framework-map', 'Framework map'], ['commands', 'CLI commands'], ['gotchas', 'Gotchas'], ['roadmap', 'Roadmap'], ['choose', 'Which one?'], ['resources', 'Resources']].map(([i, t]) => `<a class="chip" href="#${i}" style="text-decoration:none">${t}</a>`).join('')}</div></div>`
     + `<div id="versions" class="sec">${versionsHTML(['php', 'go', 'rust', 'laravel', 'lgo', 'lrust'], 'Versions this site covers')}</div>`
     + sec('rosetta', 'Rosetta map', 'The same idea in each language, one row per concept.', (T.rosetta || []).map(g => `<h3 style="margin:22px 0 4px">${esc(g.group)}</h3>` + table(['Concept', 'PHP', 'Go', 'Rust'], ['php', 'go', 'rust'], g.rows)).join(''))
