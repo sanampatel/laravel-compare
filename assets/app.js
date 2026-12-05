@@ -8,6 +8,13 @@ const store = {
   get(k, d) { try { const v = localStorage.getItem('pa:' + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
   set(k, v) { try { localStorage.setItem('pa:' + k, JSON.stringify(v)); } catch {} }
 };
+const REPO = 'https://github.com/sanampatel/laravel-compare';
+const editLink = (page, l, t) => {
+  const file = `data/${page}-${['basics', 'intermediate', 'advanced'][(l.order || 1) - 1]}.js`;
+  const where = `https://compare.laravelfanboy.com/${page === 'fw' ? 'frameworks' : ''}#t-${t.id}`;
+  const body = `**Page:** ${where}\n**Topic:** ${t.title} (\`${t.id}\` in \`${file}\`)\n\n**What is wrong or missing?**\n\n\n**Source (docs link, release note or version):**\n`;
+  return `${REPO}/issues/new?${new URLSearchParams({ title: `Correction: ${t.title} (${page === 'fw' ? 'Frameworks' : 'Languages'})`, body })}`;
+};
 const NAMES = { php: 'PHP', go: 'Go', rust: 'Rust', laravel: 'Laravel', lgo: 'Laravel for Go', lrust: 'Laravel for Rust', goravel: 'Goravel', loco: 'Loco', tip: 'Tip', warn: 'Watch out', both: 'Go + Rust', all: 'All three' };
 const COLS = {
   lang: [{ k: 'php', hl: 'php' }, { k: 'go', hl: 'go' }, { k: 'rust', hl: 'rust' }],
@@ -139,6 +146,7 @@ function renderRef(page) {
       <div class="cols">${cells}</div>
       ${notes ? `<ul class="notes">${notes}</ul>` : ''}
       ${docs ? `<div class="docs"><span>Docs:</span>${docs}</div>` : ''}
+      <p class="suggest"><a href="${esc(editLink(page, l, t))}" target="_blank" rel="noopener">Suggest an edit to this topic</a></p>
     </article>`;
   };
 
@@ -164,9 +172,32 @@ function renderRef(page) {
       const d = ts.filter(t => done.has(`${page}:${t.id}`)).length;
       return `<div class="rgrp"><p class="rh"><a href="#${esc(l.id)}" style="text-decoration:none">${esc(l.title)}</a><span class="cnt" title="${d} of ${ts.length} topics marked as learned">${d ? `${d}/${ts.length} learned` : `${ts.length} topics`}</span></p>${d ? `<div class="meter" role="progressbar" aria-valuenow="${d}" aria-valuemax="${ts.length}" aria-label="${esc(l.title)} learned"><i style="width:${d / ts.length * 100}%"></i></div>` : ''}
         <ol>${ts.map(t => `<li><a href="#t-${esc(t.id)}" data-for="t-${esc(t.id)}" class="${done.has(`${page}:${t.id}`) ? 'done' : ''}">${esc(t.title)}</a></li>`).join('')}</ol></div>`;
-    }).join('') + '</div></details>';
+    }).join('') + `<p class="rprog"><button type="button" class="linkbtn" data-prog="export">Export progress</button> · <button type="button" class="linkbtn" data-prog="import">Import</button><input type="file" accept="application/json,.json" hidden data-prog-file></p>` + '</div></details>';
   };
   drawRail();
+  rail.addEventListener('click', e => {
+    const b = e.target.closest('[data-prog]'); if (!b) return;
+    if (b.dataset.prog === 'import') return $('[data-prog-file]', rail).click();
+    const data = {};
+    for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k.startsWith('pa:')) data[k] = JSON.parse(localStorage.getItem(k)); }
+    const url = URL.createObjectURL(new Blob([JSON.stringify({ site: 'polyglot-artisan', exported: new Date().toISOString(), data }, null, 2)], { type: 'application/json' }));
+    const a = Object.assign(document.createElement('a'), { href: url, download: 'polyglot-artisan-progress.json' });
+    document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+  });
+  rail.addEventListener('change', async e => {
+    const f = e.target.matches('[data-prog-file]') && e.target.files[0]; if (!f) return;
+    try {
+      const j = JSON.parse(await f.text());
+      if (j?.site !== 'polyglot-artisan' || typeof j.data !== 'object') throw new Error('not a progress file');
+      const prev = new Set(store.get('done', []));
+      for (const [k, v] of Object.entries(j.data)) {
+        if (!k.startsWith('pa:')) continue;
+        // Learned topics merge with what is already saved here; other settings take the imported value.
+        localStorage.setItem(k, JSON.stringify(k === 'pa:done' && Array.isArray(v) ? [...new Set([...prev, ...v])] : v));
+      }
+      location.reload();
+    } catch { toast('That file is not a Polyglot Artisan progress export.'); }
+  });
 
   const apply = () => {
     $$('#lvls .chip').forEach(b => b.setAttribute('aria-pressed', b.dataset.lvl === lvl));
