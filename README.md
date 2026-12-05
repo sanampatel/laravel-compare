@@ -12,7 +12,13 @@ Plain static HTML, CSS and JS. No build step, no npm.
 
 ## Run locally
 
-    python3 -m http.server 4321    # then open http://127.0.0.1:4321
+    python3 -m http.server 4321    # the source, as is: http://127.0.0.1:4321
+
+The deployed site is built into `dist/` by `node scripts/build.mjs` (plain Node, no npm install). It prerenders
+every page so the content is in the HTML without JavaScript, switches to clean URLs and adds cache-busting
+hashes. Vercel and Netlify run it on deploy. To preview the build exactly as it deploys:
+
+    node scripts/build.mjs && python3 scripts/serve.py    # http://127.0.0.1:4322
 
 ## Edit content
 

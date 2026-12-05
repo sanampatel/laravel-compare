@@ -13,7 +13,10 @@ const COLS = {
   lang: [{ k: 'php', hl: 'php' }, { k: 'go', hl: 'go' }, { k: 'rust', hl: 'rust' }],
   fw: [{ k: 'laravel', hl: 'php' }, { k: 'lgo', hl: 'go' }, { k: 'lrust', hl: 'rust' }]
 };
-const PAGEFILE = { lang: 'index.html', fw: 'frameworks.html' };
+// The build (scripts/build.mjs) marks deployed pages with data-clean: link to /frameworks, not frameworks.html.
+const CLEAN = document.body.hasAttribute?.('data-clean') ?? false;
+const href = f => CLEAN ? (f === 'index.html' ? '/' : '/' + f.replace(/\.html$/, '')) : f;
+const PAGEFILE = { lang: href('index.html'), fw: href('frameworks.html') };
 const dot = k => `<i class="dot" style="--c:var(--${['tip', 'warn', 'all', 'both'].includes(k) ? 'ink' : k})"></i>`;
 const toastEl = Object.assign(document.createElement('div'), { className: 'toast' });
 document.body.append(toastEl);
@@ -326,12 +329,12 @@ for (const [page, levels] of Object.entries(PG.pages)) for (const l of levels) f
   index.push({ t: t.title, s: `${page === 'lang' ? 'Languages' : 'Frameworks'} · ${l.title}`, u: `${PAGEFILE[page]}#t-${t.id}`, h: [t.title, t.why, ...(t.tags || [])].join(' ').toLowerCase() });
 for (const c of PG.packages || []) for (const r of c.rows || []) {
   const names = ['php', 'go', 'rust'].flatMap(k => (r[k] || []).map(p => p.n));
-  index.push({ t: r.need, s: `Packages · ${c.cat} · ${names.slice(0, 4).join(', ')}`, u: `packages.html#c-${slug(c.cat)}`, h: [r.need, c.cat, ...names].join(' ').toLowerCase() });
+  index.push({ t: r.need, s: `Packages · ${c.cat} · ${names.slice(0, 4).join(', ')}`, u: `${href('packages.html')}#c-${slug(c.cat)}`, h: [r.need, c.cat, ...names].join(' ').toLowerCase() });
 }
-for (const r of PG.ecosystem || []) index.push({ t: `${r.laravel} equivalents`, s: 'Packages · Laravel ecosystem map', u: 'packages.html#laravel-map', h: [r.laravel, r.d, r.lgo, r.go, r.lrust, r.rust].join(' ').toLowerCase() });
-for (const g of PG.tools?.rosetta || []) for (const r of g.rows || []) index.push({ t: r.c, s: `Toolkit · Rosetta · ${g.group}`, u: 'toolkit.html#rosetta', h: [r.c, r.php, r.go, r.rust].join(' ').toLowerCase() });
-for (const r of PG.tools?.cli || []) index.push({ t: r.task, s: 'Toolkit · CLI commands', u: 'toolkit.html#commands', h: [r.task, r.php, r.go, r.rust].join(' ').toLowerCase() });
-for (const g of PG.tools?.fwmap || []) for (const r of g.rows || []) index.push({ t: r.c, s: 'Toolkit · Framework map', u: 'toolkit.html#framework-map', h: [r.c, r.laravel, r.lgo, r.lrust].join(' ').toLowerCase() });
+for (const r of PG.ecosystem || []) index.push({ t: `${r.laravel} equivalents`, s: 'Packages · Laravel ecosystem map', u: `${href('packages.html')}#laravel-map`, h: [r.laravel, r.d, r.lgo, r.go, r.lrust, r.rust].join(' ').toLowerCase() });
+for (const g of PG.tools?.rosetta || []) for (const r of g.rows || []) index.push({ t: r.c, s: `Toolkit · Rosetta · ${g.group}`, u: `${href('toolkit.html')}#rosetta`, h: [r.c, r.php, r.go, r.rust].join(' ').toLowerCase() });
+for (const r of PG.tools?.cli || []) index.push({ t: r.task, s: 'Toolkit · CLI commands', u: `${href('toolkit.html')}#commands`, h: [r.task, r.php, r.go, r.rust].join(' ').toLowerCase() });
+for (const g of PG.tools?.fwmap || []) for (const r of g.rows || []) index.push({ t: r.c, s: 'Toolkit · Framework map', u: `${href('toolkit.html')}#framework-map`, h: [r.c, r.laravel, r.lgo, r.lrust].join(' ').toLowerCase() });
 
 const pal = document.createElement('div');
 pal.className = 'pal'; pal.setAttribute('role', 'dialog'); pal.setAttribute('aria-label', 'Search');
