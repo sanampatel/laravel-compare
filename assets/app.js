@@ -119,7 +119,7 @@ function renderRef(page) {
       codeStore.set(`${key}:${c.k}`, code);
       const run = (t.norun || []).includes(c.k) ? null : runLink(code, c.hl, page);
       const since = t.since?.[c.k] ? `<span class="since" title="Needs ${esc(NAMES[c.k])} ${esc(t.since[c.k])} or newer">${esc(NAMES[c.k].replace('Laravel for ', ''))} ${esc(t.since[c.k])}+</span>` : '';
-      return `<section class="cell" data-col="${c.k}"><div class="ch"><span class="nm">${dot(c.k)}${NAMES[c.k]}${since}</span>`
+      return `<section class="cell${c.k === active ? ' on' : ''}" data-col="${c.k}"><div class="ch"><span class="nm">${dot(c.k)}${NAMES[c.k]}${since}</span>`
         + `<button class="ibtn" type="button" data-copy="${key}:${c.k}">Copy</button>`
         + (run ? `<a class="ibtn" href="${esc(run.u)}" target="_blank" rel="noopener"${run.pre ? ` data-precopy="${key}:${c.k}"` : ''}>${run.t}</a>` : '')
         + `</div><pre><code>${hl(code, c.hl)}</code></pre></section>`;
@@ -130,7 +130,7 @@ function renderRef(page) {
     return `<article class="topic" id="t-${esc(t.id)}" data-level="${esc(l.id)}" data-key="${key}" data-hay="${esc(hay)}">
       <div class="th"><h3><a href="#t-${esc(t.id)}">${esc(t.title)}</a></h3><label class="learn"><input type="checkbox" data-done="${key}"${done.has(key) ? ' checked' : ''}> Learned</label></div>
       <p class="why">${md(t.why)}</p>
-      <div class="tabs">${cols.map(c => `<button type="button" class="chip" data-tab="${c.k}">${dot(c.k)}${NAMES[c.k]}</button>`).join('')}</div>
+      <div class="tabs">${cols.map(c => `<button type="button" class="chip" data-tab="${c.k}" aria-pressed="${c.k === active}">${dot(c.k)}${NAMES[c.k]}</button>`).join('')}</div>
       <div class="cols">${cells}</div>
       ${notes ? `<ul class="notes">${notes}</ul>` : ''}
       ${docs ? `<div class="docs"><span>Docs:</span>${docs}</div>` : ''}

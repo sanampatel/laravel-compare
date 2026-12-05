@@ -79,7 +79,10 @@ kbd{font-family:var(--mono);font-size:12px;border:1px solid currentColor;border-
 
 .bar{position:sticky;top:56px;z-index:20;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding:12px 0;margin-bottom:8px;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center}
 .seg{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-.seg.scroll{flex-wrap:nowrap;max-width:100%;scrollbar-width:thin;padding-bottom:2px}
+.seg.scroll{flex-wrap:wrap;max-width:100%;gap:8px}
+@media(max-width:760px){
+.seg.scroll{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-right:40px;-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 48px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 48px),transparent)}
+.seg.scroll::-webkit-scrollbar{display:none}}
 .chip{flex:none;min-height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-size:14px;font-weight:500;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
 .chip:hover{border-color:var(--ink)}
 .chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
