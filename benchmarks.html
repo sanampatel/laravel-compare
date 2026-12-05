@@ -50,9 +50,9 @@
 
 <section class="sec" id="the-app"><header><h2>The app under test</h2><p>A production Laravel 13 API, anonymised here. It serves market quotes, price charts, an options calculator and a news feed to several static websites. It also has an admin panel and scheduled data ingestion, but only the API slice below was ported.</p></header>
 <div class="grid2" style="margin-bottom:18px">
-<div class="card"><h4>Like-for-like ports</h4><p>Each port runs the same SQL, makes the same Redis calls and returns the same JSON, written idiomatically for its framework. A contract script checks that all four return identical status codes, headers and bodies before any load test.</p></div>
-<div class="card"><h4>Shared infrastructure</h4><p>One Postgres database and one Redis serve all four apps. The PHP app owns the schema and the data; the Go and Rust ports never migrate.</p></div>
-<div class="card"><h4>Real middleware</h4><p>Every API request goes through a Redis fixed-window rate limiter (limits raised for the test). Public reads add CORS headers and a SHA-1 ETag. Keyed routes authenticate a site key with two queries.</p></div>
+<div class="card"><h3>Like-for-like ports</h3><p>Each port runs the same SQL, makes the same Redis calls and returns the same JSON, written idiomatically for its framework. A contract script checks that all four return identical status codes, headers and bodies before any load test.</p></div>
+<div class="card"><h3>Shared infrastructure</h3><p>One Postgres database and one Redis serve all four apps. The PHP app owns the schema and the data; the Go and Rust ports never migrate.</p></div>
+<div class="card"><h3>Real middleware</h3><p>Every API request goes through a Redis fixed-window rate limiter (limits raised for the test). Public reads add CORS headers and a SHA-1 ETag. Keyed routes authenticate a site key with two queries.</p></div>
 </div>
 <div class="scroll"><table class="tbl stack" id="endpoints"><thead><tr><th>Scenario</th><th>Endpoint</th><th>What it exercises</th></tr></thead><tbody>
 <tr><th>status</th><td data-l="Endpoint"><code>GET /</code></td><td data-l="What it exercises">Bare framework overhead: no database, a JSON timestamp</td></tr>
@@ -77,23 +77,23 @@
 
 <section class="sec" id="setup"><header><h2>How it was measured</h2><p>Read these numbers as relative. The app, the database, Redis and the load generator all shared one laptop. A Laravel Cloud run with four identical environments is planned and will be added here.</p></header>
 <div class="grid2">
-<div class="card"><h4><i class="dot" style="--c:var(--php)"></i>Laravel, classic</h4><p>Laravel 13 on FrankenPHP 1.14 (PHP 8.6.0) without workers, so the app boots on every request as it does under PHP-FPM. Config, route and event caches are on, debug is off.</p></div>
-<div class="card"><h4><i class="dot" style="--c:var(--octane)"></i>Laravel Octane</h4><p>The same branch with Octane 2 on FrankenPHP workers (<code>--workers=auto</code>, 10,000 max requests). The app boots once per worker.</p></div>
-<div class="card"><h4><i class="dot" style="--c:var(--go)"></i>Laravel for Go</h4><p><code>go.laravel.com</code> v0.2.0 on Go 1.27, built with <code>go build</code> and run as a single binary.</p></div>
-<div class="card"><h4><i class="dot" style="--c:var(--rust)"></i>Laravel for Rust</h4><p><code>laravel-rust</code> 0.2.0 on Axum 0.8 and Tokio, Rust 2024 edition, release build with the mimalloc allocator.</p></div>
-<div class="card"><h4>Load</h4><p><a href="https://github.com/hatoo/oha" target="_blank" rel="noopener">oha</a> with 50 open connections. Each scenario and target got a 5-second warm-up, then 20 seconds of measurement, one at a time. Random path parameters prevent caching. Memory is the server's resident set size right after the run.</p></div>
-<div class="card"><h4>Machine</h4><p>Apple M1 Pro laptop with 10 cores and 32 GB of RAM, run on 4 December 2026. Postgres and Redis ran locally, so database-bound scenarios compete with the app for CPU.</p></div>
+<div class="card"><h3><i class="dot" style="--c:var(--php)"></i>Laravel, classic</h3><p>Laravel 13 on FrankenPHP 1.14 (PHP 8.6.0) without workers, so the app boots on every request as it does under PHP-FPM. Config, route and event caches are on, debug is off.</p></div>
+<div class="card"><h3><i class="dot" style="--c:var(--octane)"></i>Laravel Octane</h3><p>The same branch with Octane 2 on FrankenPHP workers (<code>--workers=auto</code>, 10,000 max requests). The app boots once per worker.</p></div>
+<div class="card"><h3><i class="dot" style="--c:var(--go)"></i>Laravel for Go</h3><p><code>go.laravel.com</code> v0.2.0 on Go 1.27, built with <code>go build</code> and run as a single binary.</p></div>
+<div class="card"><h3><i class="dot" style="--c:var(--rust)"></i>Laravel for Rust</h3><p><code>laravel-rust</code> 0.2.0 on Axum 0.8 and Tokio, Rust 2024 edition, release build with the mimalloc allocator.</p></div>
+<div class="card"><h3>Load</h3><p><a href="https://github.com/hatoo/oha" target="_blank" rel="noopener">oha</a> with 50 open connections. Each scenario and target got a 5-second warm-up, then 20 seconds of measurement, one at a time. Random path parameters prevent caching. Memory is the server's resident set size right after the run.</p></div>
+<div class="card"><h3>Machine</h3><p>Apple M1 Pro laptop with 10 cores and 32 GB of RAM, run on 4 December 2026. Postgres and Redis ran locally, so database-bound scenarios compete with the app for CPU.</p></div>
 </div>
 </section>
 
 <section class="sec" id="caveats"><header><h2>What to take from it</h2><p>The useful lessons, and the parts not to over-read.</p></header>
 <div class="grid2" id="lessons">
-<div class="card"><h4>Octane is the cheapest win</h4><p>Keeping Laravel booted gave 2.5× to 10× more throughput with no code rewrite. Try it before porting anything.</p></div>
-<div class="card"><h4>Compiled ports win on CPU and JSON</h4><p>The gap is widest where PHP spends time booting, computing or encoding JSON: status, options, quotes and chart.</p></div>
-<div class="card"><h4>The database sets the ceiling</h4><p>Full-text search ran at about 80 to 110 requests per second on every runtime. When Postgres is the bottleneck, the language barely matters: fix the query and the indexes first.</p></div>
-<div class="card"><h4>Memory follows the model</h4><p>The Go and Rust binaries stayed at 30 to 105 MB while serving thousands of requests per second. PHP sat at 170 to 310 MB.</p></div>
-<div class="card"><h4>Errors in the PHP runs</h4><p id="errnote">Classic PHP opens a new Postgres and Redis connection per request. On macOS the closed sockets pile up in TIME_WAIT and run out of ephemeral ports, which showed up as HTTP 500s on chart and options. Octane hit connection errors in the main run, but its re-run was clean (see the full table).</p></div>
-<div class="card"><h4>Version 0.2 frameworks</h4><p>Laravel for Rust's first beta came out on 1 December 2026 and Laravel for Go's on 2 December; both were days old when this ran on v0.2. Their numbers will move as they mature, and so may Laravel's. The freshness script on this site flags new releases so the page can be re-run.</p></div>
+<div class="card"><h3>Octane is the cheapest win</h3><p>Keeping Laravel booted gave 2.5× to 10× more throughput with no code rewrite. Try it before porting anything.</p></div>
+<div class="card"><h3>Compiled ports win on CPU and JSON</h3><p>The gap is widest where PHP spends time booting, computing or encoding JSON: status, options, quotes and chart.</p></div>
+<div class="card"><h3>The database sets the ceiling</h3><p>Full-text search ran at about 80 to 110 requests per second on every runtime. When Postgres is the bottleneck, the language barely matters: fix the query and the indexes first.</p></div>
+<div class="card"><h3>Memory follows the model</h3><p>The Go and Rust binaries stayed at 30 to 105 MB while serving thousands of requests per second. PHP sat at 170 to 310 MB.</p></div>
+<div class="card"><h3>Errors in the PHP runs</h3><p id="errnote">Classic PHP opens a new Postgres and Redis connection per request. On macOS the closed sockets pile up in TIME_WAIT and run out of ephemeral ports, which showed up as HTTP 500s on chart and options. Octane hit connection errors in the main run, but its re-run was clean (see the full table).</p></div>
+<div class="card"><h3>Version 0.2 frameworks</h3><p>Laravel for Rust's first beta came out on 1 December 2026 and Laravel for Go's on 2 December; both were days old when this ran on v0.2. Their numbers will move as they mature, and so may Laravel's. The freshness script on this site flags new releases so the page can be re-run.</p></div>
 </div>
 </section>
 </div>

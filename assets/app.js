@@ -160,7 +160,7 @@ function renderRef(page) {
     rail.innerHTML = `<details ${matchMedia('(min-width:1101px)').matches ? 'open' : ''}><summary>Contents <span class="meter-l">${done.size ? 'progress saved' : ''}</span></summary><div class="in">` + levels.map(l => {
       const ts = l.topics || [];
       const d = ts.filter(t => done.has(`${page}:${t.id}`)).length;
-      return `<h4><a href="#${esc(l.id)}" style="text-decoration:none">${esc(l.title)}</a><span class="cnt" title="${d} of ${ts.length} topics marked as learned">${d ? `${d}/${ts.length} learned` : `${ts.length} topics`}</span></h4>${d ? `<div class="meter" role="progressbar" aria-valuenow="${d}" aria-valuemax="${ts.length}" aria-label="${esc(l.title)} learned"><i style="width:${d / ts.length * 100}%"></i></div>` : ''}
+      return `<p class="rh"><a href="#${esc(l.id)}" style="text-decoration:none">${esc(l.title)}</a><span class="cnt" title="${d} of ${ts.length} topics marked as learned">${d ? `${d}/${ts.length} learned` : `${ts.length} topics`}</span></p>${d ? `<div class="meter" role="progressbar" aria-valuenow="${d}" aria-valuemax="${ts.length}" aria-label="${esc(l.title)} learned"><i style="width:${d / ts.length * 100}%"></i></div>` : ''}
         <ol>${ts.map(t => `<li><a href="#t-${esc(t.id)}" data-for="t-${esc(t.id)}" class="${done.has(`${page}:${t.id}`) ? 'done' : ''}">${esc(t.title)}</a></li>`).join('')}</ol>`;
     }).join('') + '</div></details>';
   };
@@ -272,7 +272,7 @@ function renderTools() {
     + sec('roadmap', 'Roadmap from Laravel to Go and Rust', 'A paced path from zero to shipping a Laravel for Go or Laravel for Rust app, a few hours a week.', `<ol class="road">${(T.roadmap || []).map(r => `<li><div class="w">${esc(r.weeks)}</div><div><h3>${dot(r.k === 'both' ? 'all' : r.k)}${esc(r.title)}</h3><ul>${(r.items || []).map(i => `<li>${md(i)}</li>`).join('')}</ul>${r.build ? `<p class="b"><b>Build:</b> ${md(r.build)}</p>` : ''}</div></li>`).join('')}</ol>`)
     + sec('choose', 'Which one should I reach for?', 'Rules of thumb, not laws. Stay in Laravel unless a need pushes you out.', `<div class="scroll"><table class="tbl stack"><thead><tr><th>Need</th><th>Pick</th><th>Why</th></tr></thead><tbody>${(T.decide || []).map(d => `<tr><th>${md(d.need)}</th><td data-l="Pick"><span class="pick">${dot(d.pick)}${esc(NAMES[d.pick] || d.pick)}</span></td><td data-l="Why">${md(d.why)}</td></tr>`).join('')}</tbody></table></div>`)
     + sec('resources', 'Resources', 'Official docs, books, courses and playgrounds worth your time.', `<div class="seg" id="rk" style="margin-bottom:14px"><button type="button" class="chip" data-rk="all" aria-pressed="true">All</button>${kinds.map(k => `<button type="button" class="chip" data-rk="${esc(k)}" aria-pressed="false">${dot(k)}${esc(NAMES[k] || k)}</button>`).join('')}</div>
-      <div class="grid2 res">${(T.resources || []).map(r => `<div class="card" data-k="${esc(r.k)}"><h4>${dot(r.k)}<a href="${esc(r.u)}" target="_blank" rel="noopener">${esc(r.t)}</a></h4><p><span class="meter-l">${esc(r.kind)}.</span> ${md(r.d || '')}</p></div>`).join('')}</div>`);
+      <div class="grid2 res">${(T.resources || []).map(r => `<div class="card" data-k="${esc(r.k)}"><h3>${dot(r.k)}<a href="${esc(r.u)}" target="_blank" rel="noopener">${esc(r.t)}</a></h3><p><span class="meter-l">${esc(r.kind)}.</span> ${md(r.d || '')}</p></div>`).join('')}</div>`);
   $('#rk')?.addEventListener('click', e => {
     const b = e.target.closest('[data-rk]'); if (!b) return;
     $$('#rk .chip').forEach(x => x.setAttribute('aria-pressed', x === b));
@@ -305,7 +305,7 @@ function renderBench() {
     $('#multi').innerHTML = scen.map(s => {
       const max = Math.max(...T.map(t => R[s][t.k]?.[m] || 0));
       const wide = s === 'search' && scen.length % 3 === 1;
-      return `<div class="panel${wide ? ' wide' : ''}"><h4>${esc(s)}</h4>${wide ? '<div class="wcols"><div>' : ''}${T.map(t => { const v = R[s][t.k]?.[m]; const x = ratio(t.k, s);
+      return `<div class="panel${wide ? ' wide' : ''}"><h3>${esc(s)}</h3>${wide ? '<div class="wcols"><div>' : ''}${T.map(t => { const v = R[s][t.k]?.[m]; const x = ratio(t.k, s);
         return `<div class="brow"><span class="bn">${t.n}</span><span class="bt"><i style="width:${v ? Math.max(v / max * 100, 0.8) : 0}%;background:var(--${t.c})"></i></span><span class="bv">${fmt(m, v)}${m === 'rps' && t.k !== 'php' && x ? `<small>${fx(x)}×</small>` : ''}</span></div>`; }).join('')}${wide ? `</div><p>Postgres full-text search is the bottleneck here, so every runtime lands within ${fx(Math.max(...T.map(t => ratio(t.k, s) || 1)))}× of classic PHP. When the database is the limit, a faster language barely helps: add the right index or a search engine first.</p></div>` : ''}</div>`;
     }).join('');
   };
