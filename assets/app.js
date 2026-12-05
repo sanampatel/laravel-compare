@@ -76,7 +76,9 @@ const hl = (code, base) => {
   }
   return out + esc(code.slice(i));
 };
-const runLink = (code, hlLang) => {
+// Framework snippets need the framework installed, so they never get a playground button.
+const runLink = (code, hlLang, page) => {
+  if (page === 'fw') return null;
   if (hlLang === 'rust' && /fn main\s*\(/.test(code)) return { u: 'https://play.rust-lang.org/?version=stable&mode=debug&edition=2024&code=' + encodeURIComponent(code), t: 'Run ↗', pre: false };
   if (hlLang === 'go' && /func main\s*\(/.test(code) && /^package main/m.test(code)) return { u: 'https://go.dev/play/', t: 'Copy + play ↗', pre: true };
   if (hlLang === 'php' && /^<\?php/.test(code) && !/Illuminate|Route::|artisan/.test(code)) return { u: 'https://3v4l.org/', t: 'Copy + 3v4l ↗', pre: true };
@@ -115,7 +117,7 @@ function renderRef(page) {
     const cells = cols.map(c => {
       const code = t.code?.[c.k] || '';
       codeStore.set(`${key}:${c.k}`, code);
-      const run = runLink(code, c.hl);
+      const run = runLink(code, c.hl, page);
       const since = t.since?.[c.k] ? `<span class="since" title="Needs ${esc(NAMES[c.k])} ${esc(t.since[c.k])} or newer">${esc(NAMES[c.k].replace('Laravel for ', ''))} ${esc(t.since[c.k])}+</span>` : '';
       return `<section class="cell" data-col="${c.k}"><div class="ch"><span class="nm">${dot(c.k)}${NAMES[c.k]}${since}</span>`
         + `<button class="ibtn" type="button" data-copy="${key}:${c.k}">Copy</button>`
