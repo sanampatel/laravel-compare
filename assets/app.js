@@ -112,7 +112,9 @@ function renderRef(page) {
   const savedCols = store.get('cols:' + page, all);
   let vis = savedCols.filter(k => all.includes(k)); if (!vis.length || vis.length !== savedCols.length) vis = all; // reset when saved columns no longer exist
   let active = store.get('tab:' + page, vis[0]); if (!all.includes(active)) active = vis[0];
-  let lvl = 'all', q = '', hideDone = store.get('hideDone', false), wrapCode = store.get('wrap', true);
+  const qs = new URLSearchParams(location.search || '');
+  if (qs.get('show')) { const want = qs.get('show').split(',').filter(k => all.includes(k)); if (want.length) vis = want; }
+  let lvl = levels.some(l => l.id === qs.get('level')) ? qs.get('level') : 'all', q = qs.get('q') || '', hideDone = store.get('hideDone', false), wrapCode = store.get('wrap', true);
   const done = new Set(store.get('done', []));
 
   const topicHTML = (l, t) => {
@@ -141,11 +143,11 @@ function renderRef(page) {
   };
 
   main.innerHTML = `<div class="bar" role="toolbar" aria-label="Filters">
-      <div class="seg" id="lvls"><span class="lbl">Level</span><button type="button" class="chip" data-lvl="all">All</button>${levels.map(l => `<button type="button" class="chip" data-lvl="${esc(l.id)}">${esc(l.title)}</button>`).join('')}</div>
+      <div class="seg" id="lvls"><span class="lbl">Level</span><button type="button" class="chip" data-lvl="all">All</button>${levels.map(l => `<button type="button" class="chip" data-lvl="${esc(l.id)}">${esc(l.title.replace(/^Framework /, '').replace(/^./, c => c.toUpperCase()))}</button>`).join('')}</div>
       <div class="seg" id="colsel"><span class="lbl">Show</span>${cols.map(c => `<button type="button" class="chip" data-col="${c.k}">${dot(c.k)}${NAMES[c.k]}</button>`).join('')}</div>
-      <input class="filter" id="q" type="search" placeholder="Filter topics…" autocomplete="off" aria-label="Filter topics">
+      <div class="seg tools"><input class="filter" id="q" type="search" placeholder="Filter topics…" autocomplete="off" aria-label="Filter topics">
       <button type="button" class="chip" id="hd">Hide learned</button>
-      <button type="button" class="chip" id="wr">Wrap code</button>
+      <button type="button" class="chip" id="wr">Wrap code</button></div>
     </div>
     ${versionsHTML(all)}
     ${levels.length ? levels.map(l => `<section class="level" id="${esc(l.id)}" data-level="${esc(l.id)}">
@@ -160,8 +162,8 @@ function renderRef(page) {
     rail.innerHTML = `<details ${matchMedia('(min-width:1101px)').matches ? 'open' : ''}><summary>Contents <span class="meter-l">${done.size ? 'progress saved' : ''}</span></summary><div class="in">` + levels.map(l => {
       const ts = l.topics || [];
       const d = ts.filter(t => done.has(`${page}:${t.id}`)).length;
-      return `<p class="rh"><a href="#${esc(l.id)}" style="text-decoration:none">${esc(l.title)}</a><span class="cnt" title="${d} of ${ts.length} topics marked as learned">${d ? `${d}/${ts.length} learned` : `${ts.length} topics`}</span></p>${d ? `<div class="meter" role="progressbar" aria-valuenow="${d}" aria-valuemax="${ts.length}" aria-label="${esc(l.title)} learned"><i style="width:${d / ts.length * 100}%"></i></div>` : ''}
-        <ol>${ts.map(t => `<li><a href="#t-${esc(t.id)}" data-for="t-${esc(t.id)}" class="${done.has(`${page}:${t.id}`) ? 'done' : ''}">${esc(t.title)}</a></li>`).join('')}</ol>`;
+      return `<div class="rgrp"><p class="rh"><a href="#${esc(l.id)}" style="text-decoration:none">${esc(l.title)}</a><span class="cnt" title="${d} of ${ts.length} topics marked as learned">${d ? `${d}/${ts.length} learned` : `${ts.length} topics`}</span></p>${d ? `<div class="meter" role="progressbar" aria-valuenow="${d}" aria-valuemax="${ts.length}" aria-label="${esc(l.title)} learned"><i style="width:${d / ts.length * 100}%"></i></div>` : ''}
+        <ol>${ts.map(t => `<li><a href="#t-${esc(t.id)}" data-for="t-${esc(t.id)}" class="${done.has(`${page}:${t.id}`) ? 'done' : ''}">${esc(t.title)}</a></li>`).join('')}</ol></div>`;
     }).join('') + '</div></details>';
   };
   drawRail();
@@ -184,6 +186,25 @@ function renderRef(page) {
     });
     $$('.level', main).forEach(s => { s.hidden = !$$('.topic', s).some(a => !a.hidden); });
     $('#none').hidden = shown > 0 || !levels.length;
+    // The contents rail lists only what the main column shows.
+    $$('a[data-for]', rail).forEach(a => { const t = document.getElementById(a.dataset.for); a.parentElement.hidden = !t || t.hidden; });
+    $$('.rgrp', rail).forEach(g => {
+      const lis = $$('li', g), on = lis.filter(li => !li.hidden).length, c = $('.cnt', g);
+      g.hidden = !on;
+      if (c) { c.dataset.base ??= c.textContent; c.textContent = on < lis.length ? `${on} of ${lis.length} shown` : c.dataset.base; }
+    });
+    // Mirror the view in the URL so it can be shared (the topic stays in the #hash).
+    const u = new URLSearchParams();
+    if (lvl !== 'all') u.set('level', lvl);
+    if (vis.length !== all.length) u.set('show', vis.join(','));
+    if (q.trim()) u.set('q', q.trim());
+    const next = location.pathname + (u.toString() ? '?' + u : '') + location.hash;
+    if (next !== location.pathname + location.search + location.hash) history.replaceState(null, '', next);
+  };
+  // A link to a topic the filters hide (#t-memory while "Basics" is on) clears the filters first.
+  window.PA_reveal = id => {
+    const t = document.getElementById(id); if (!t || !t.classList.contains('topic') || !t.hidden) return;
+    lvl = 'all'; q = ''; hideDone = false; $('#q').value = ''; store.set('hideDone', false); apply();
   };
   apply();
 
@@ -206,6 +227,7 @@ function renderRef(page) {
     e.target.checked ? done.add(k) : done.delete(k);
     store.set('done', [...done]); drawRail(); apply();
   });
+  $('#q').value = q;
   $('#q').addEventListener('input', e => { q = e.target.value; apply(); });
 
   const io = new IntersectionObserver(es => {
@@ -412,7 +434,10 @@ $$('.stats [data-count]').forEach(el => {
 const goHash = () => {
   const id = decodeURIComponent(location.hash.slice(1)); if (!id) return;
   const el = document.getElementById(id); if (!el) return;
-  if (el.hidden || el.closest('[hidden]')) { $$('[hidden]').forEach(x => { if (x.contains(el)) x.hidden = false; }); }
+  if (el.hidden || el.closest('[hidden]')) {
+    if (window.PA_reveal) window.PA_reveal(id);
+    $$('[hidden]').forEach(x => { if (x.contains(el)) x.hidden = false; });
+  }
   el.scrollIntoView();
   if (el.classList.contains('topic')) { el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); }
 };

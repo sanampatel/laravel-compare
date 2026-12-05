@@ -79,6 +79,9 @@ kbd{font-family:var(--mono);font-size:12px;border:1px solid currentColor;border-
 .meter-l{font-size:13px;color:var(--muted)}
 
 .bar{position:sticky;top:56px;z-index:20;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding:12px 0;margin-bottom:8px;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center}
+.bar .seg.tools{flex:1 1 420px;flex-wrap:nowrap}
+.bar .seg.tools .filter{flex:1 1 160px}
+@media(max-width:760px){.bar .seg.tools{flex-wrap:wrap}}
 .bar.static{position:static;backdrop-filter:none;flex-direction:column;align-items:stretch}
 .bar.static .filter{flex:none;width:100%;max-width:360px}
 .seg{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
