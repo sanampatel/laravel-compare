@@ -39,7 +39,15 @@ The page text is in `benchmarks.html`. The page reads the run with id `local-c50
 See `docs/MAINTAINING.md`. In short: `node scripts/freshness.mjs --links` reports new PHP/Go/Rust/Laravel
 releases, package major bumps and dead links. A GitHub Action runs it monthly and opens an issue.
 
+## Contributing
+
+This is an open-source project and pull requests are welcome. See `CONTRIBUTING.md`.
+
 ## Deploy
 
 - **Netlify:** connect the repo. `netlify.toml` publishes the root folder with no build command.
 - **Vercel:** import the repo with Framework Preset "Other", no build command, output directory `.`.
+
+## Licence
+
+MIT, see `LICENSE`.
