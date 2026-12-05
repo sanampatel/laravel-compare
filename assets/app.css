@@ -251,6 +251,8 @@ pre{font-size:13px;padding:16px 16px 18px}
 .th{flex-direction:column;gap:10px}
 .road li{grid-template-columns:minmax(0,1fr);gap:4px}
 .kbtn span{display:none}}
+.kbtn .mag{display:none}
+@media(max-width:760px),(pointer:coarse){.kbtn .mag{display:block}.kbtn kbd{display:none}}
 @media(max-width:600px){
 table{font-size:14.5px}
 .glance tbody th{white-space:normal}
