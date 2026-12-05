@@ -223,17 +223,13 @@ const REG = {
   go: n => `https://pkg.go.dev/${n}`,
   crates: n => `https://crates.io/crates/${n}`
 };
-const badge = p => {
-  const st = 'style=flat-square&label=&color=0d0d0d';
-  if (p.reg === 'packagist') return `https://img.shields.io/packagist/v/${p.n}?${st}`;
-  if (p.reg === 'crates') return `https://img.shields.io/crates/v/${p.n}?${st}`;
-  const gh = p.gh || (p.n.startsWith('github.com/') ? p.n.split('/').slice(1, 3).join('/') : '');
-  return gh ? `https://img.shields.io/github/v/tag/${gh}?sort=semver&${st}` : '';
-};
+// Latest version as recorded by scripts/freshness.mjs at the last review (no third-party image requests).
+// Go modules without tagged releases resolve to a pseudo-version (v0.0.0-<date>-<hash>): show no number for those.
+const latest = p => { const v = PG.versions?.packages?.[p.n]; return v && !/^v?0\.0\.0-/.test(v) ? String(v).replace(/^v(?=\d)/, '') : ''; };
 const pkgHTML = list => (list || []).map(p => {
-  const reg = REG[p.reg] || REG.go, b = badge(p);
+  const reg = REG[p.reg] || REG.go, v = latest(p);
   return `<span class="pk"><a href="${esc(reg(p.n))}" target="_blank" rel="noopener">${esc(p.n)}</a><span class="d">${md(p.d || '')}</span>`
-    + `<span class="ver">${b ? `<img src="${esc(b)}" alt="latest ${esc(p.n)} version" loading="lazy">` : ''}${p.line ? `<span class="line" title="Major release line">${esc(p.line)}</span>` : ''}</span></span>`;
+    + `<span class="ver">${v ? `<span class="v" title="Latest release at the last review">${esc(v)}</span>` : ''}${p.line ? `<span class="line" title="Major release line">${esc(p.line)}</span>` : ''}</span></span>`;
 }).join('') || '<span class="pk"><span class="d">No common package</span></span>';
 const slug = s => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 function renderPackages() {
@@ -250,7 +246,6 @@ function renderPackages() {
       ${(PG.ecosystem || []).map(r => `<tr><th>${esc(r.laravel)}<span class="pk"><span class="d">${md(r.d || '')}</span></span></th><td data-l="Laravel for Go">${md(r.lgo || '')}${r.go ? `<span class="pk"><span class="d">Library: ${md(r.go)}</span></span>` : ''}</td><td data-l="Laravel for Rust">${md(r.lrust || '')}${r.rust ? `<span class="pk"><span class="d">Crate: ${md(r.rust)}</span></span>` : ''}</td></tr>`).join('')}
       </tbody></table></div></section>
       <p class="empty" id="pnone" hidden>No packages match that filter.</p>`;
-  main.addEventListener('error', e => { if (e.target.tagName === 'IMG') e.target.remove(); }, true);
   $('#pq').addEventListener('input', e => {
     const w = e.target.value.toLowerCase().split(/\s+/).filter(Boolean); let any = 0;
     $$('tbody tr', main).forEach(tr => { const ok = w.every(x => tr.textContent.toLowerCase().includes(x)); tr.hidden = !ok; any += ok; });
