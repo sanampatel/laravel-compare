@@ -32,4 +32,7 @@ class H(http.server.SimpleHTTPRequestHandler):
 
 port = int(sys.argv[1]) if len(sys.argv) > 1 else 4322
 print(f'serving dist/ on http://127.0.0.1:{port}')
-http.server.ThreadingHTTPServer(('127.0.0.1', port), H).serve_forever()
+class S(http.server.ThreadingHTTPServer):
+    request_queue_size = 128  # the default backlog of 5 drops connections when a page loads its 13 scripts at once
+
+S(('127.0.0.1', port), H).serve_forever()
