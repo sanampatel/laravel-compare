@@ -5,16 +5,8 @@
    TYPE    Space Grotesk 700 display, Inter text, JetBrains Mono code
    LAYOUT  laptop: sticky contents rail + wide main of 3 equal code columns; phone: contents folds, each topic tabs between languages */
 :root{color-scheme:light dark;
---bg:light-dark(#fff,#0a0a0a);--ink:light-dark(#0d0d0d,#f1f1f1);--muted:light-dark(#575757,#a6a6a6);
---line:light-dark(#e2e2e2,#262626);--soft:light-dark(#f5f5f3,#141414);--panel:light-dark(#f7f7f5,#121212);
---field:light-dark(#b8f5d0,#000);--fink:light-dark(#0d0d0d,#b8f5d0);--fline:light-dark(#0d0d0d26,#b8f5d040);
---mint:#b8f5d0;--mintd:light-dark(#0a7a47,#b8f5d0);
---php:light-dark(#5f6bb0,#9aa5e6);--go:light-dark(#0090b5,#4fd2f0);--rust:light-dark(#c2481f,#ff9a73);
---laravel:light-dark(#e0300a,#ff7a5c);--goravel:light-dark(#0090b5,#4fd2f0);--octane:light-dark(#3b2a8f,#c4b5ff);--lgo:light-dark(#0090b5,#4fd2f0);--lrust:light-dark(#c2481f,#ff9a73);--loco:light-dark(#c2481f,#ff9a73);
---kw:light-dark(#9c1f5a,#ff8fc0);--st:light-dark(#0a7038,#8ee6a8);--cm:light-dark(#686868,#8a8a8a);--nm:light-dark(#a75300,#ffb86b);
---ty:light-dark(#1b4ccc,#93b6ff);--fn:light-dark(#6a2cbd,#d4adff);--vr:light-dark(#0c6a88,#7fd6f0);
---disp:"Space Grotesk",system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+--bg:#fff;--ink:#0d0d0d;--muted:#575757;--line:#e2e2e2;--soft:#f5f5f3;--panel:#f7f7f5;--field:#b8f5d0;--fink:#0d0d0d;--fline:#0d0d0d26;--mint:#b8f5d0;--mintd:#0a7a47;--php:#5f6bb0;--go:#0090b5;--rust:#c2481f;--laravel:#e0300a;--goravel:#0090b5;--octane:#3b2a8f;--lgo:#0090b5;--lrust:#c2481f;--loco:#c2481f;--kw:#9c1f5a;--st:#0a7038;--cm:#686868;--nm:#a75300;--ty:#1b4ccc;--fn:#6a2cbd;--vr:#0c6a88;--disp:"Space Grotesk",system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace}
+@media(prefers-color-scheme:dark){:root{--bg:#0a0a0a;--ink:#f1f1f1;--muted:#a6a6a6;--line:#262626;--soft:#141414;--panel:#121212;--field:#000;--fink:#b8f5d0;--fline:#b8f5d040;--mintd:#b8f5d0;--php:#9aa5e6;--go:#4fd2f0;--rust:#ff9a73;--laravel:#ff7a5c;--goravel:#4fd2f0;--octane:#c4b5ff;--lgo:#4fd2f0;--lrust:#ff9a73;--loco:#ff9a73;--kw:#ff8fc0;--st:#8ee6a8;--cm:#8a8a8a;--nm:#ffb86b;--ty:#93b6ff;--fn:#d4adff;--vr:#7fd6f0}}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:120px;-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 Inter,system-ui,sans-serif;overflow-x:clip}
