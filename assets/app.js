@@ -311,32 +311,54 @@ function renderBench() {
   const ORDER = ['status', 'options', 'quotes', 'chart', 'news', 'events', 'search'];
   const scen = ORDER.filter(s => run.results[s]).concat(Object.keys(run.results).filter(s => !ORDER.includes(s)));
   const R = run.results;
-  const ratio = (t, s) => R[s]?.[t] && R[s]?.php ? R[s][t].rps / R[s].php.rps : null;
-  const cpu = scen.filter(s => s !== 'search');
+  const okr = v => v.ok_rps ?? v.rps;
+  const ratio = (t, s) => R[s]?.[t] && R[s]?.php ? okr(R[s][t]) / okr(R[s].php) : null;
+  // An endpoint where any runtime returned non-2xx responses or hit client errors is shown, flagged,
+  // but left out of the headline ranges. Requests cancelled when the clock ran out are not failures.
+  const clean = s => Object.values(R[s]).every(v => !v.bad && !v.err);
+  const okPct = v => { const n = v.ok + v.bad + v.err; return n ? v.ok / n * 100 : 100; };
+  const cpu = scen.filter(s => s !== 'search' && clean(s));
+  const flagged = scen.filter(s => !clean(s));
   const range = t => { const v = cpu.map(s => ratio(t, s)).filter(Boolean); return [Math.min(...v), Math.max(...v)]; };
   const fx = x => x >= 10 ? Math.round(x) : Math.round(x * 10) / 10;
   const [gmin] = range('go'), [, rmax] = range('rust');
-  if (isFinite(gmin) && isFinite(rmax)) $('#bh').textContent = `One Laravel API, rebuilt in Go and Rust: ${fx(gmin)}× to ${fx(rmax)}× the throughput of classic PHP`;
+  if (isFinite(gmin) && isFinite(rmax)) $('#bh').textContent = `One Laravel API, rebuilt in Go and Rust: ${fx(gmin)}× to ${fx(rmax)}× the successful throughput of classic PHP`;
   const memR = t => { const v = scen.map(s => R[s][t]?.rss).filter(x => x != null); return `${Math.round(Math.min(...v))}–${Math.round(Math.max(...v))} MB`; };
-  $('#bstats').innerHTML = [['rust', 'Laravel for Rust'], ['go', 'Laravel for Go'], ['octane', 'Laravel Octane']].map(([t, n]) => { const [a, b] = range(t); return `<div class="stat"><b>${fx(a)}–${fx(b)}×</b><span>${dot(t)}${n} vs classic Laravel, requests per second</span></div>`; }).join('')
+  $('#bstats').innerHTML = [['rust', 'Laravel for Rust'], ['go', 'Laravel for Go'], ['octane', 'Laravel Octane']].map(([t, n]) => { const [a, b] = range(t); return `<div class="stat"><b>${fx(a)}–${fx(b)}×</b><span>${dot(t)}${n} vs classic Laravel, successful requests per second on ${cpu.length} clean endpoints</span></div>`; }).join('')
     + `<div class="stat"><b>${memR('rust')}</b><span>${dot('rust')}Rust memory, against ${memR('php')} for classic PHP</span></div>`;
   $('#legend').innerHTML = T.map(t => `<span class="chip" style="cursor:default">${dot(t.c)}${t.n}</span>`).join('');
+  const val = (v, m) => v == null ? null : m === 'rps' ? okr(v) : v[m];
   const fmt = (m, v) => v == null ? '–' : m === 'rps' ? Math.round(v).toLocaleString('en') : m === 'rss' ? `${Math.round(v)} MB` : `${v < 10 ? v.toFixed(1) : Math.round(v)} ms`;
   const draw = m => {
-    $('#rl').textContent = m === 'rps' ? 'Requests per second. Longer is better.' : m === 'p95' ? '95th percentile latency at 50 connections. Shorter is better.' : 'Server memory (RSS) right after each run. Shorter is better.';
+    $('#rl').textContent = m === 'rps' ? `Successful (2xx) responses per second. Longer is better. Endpoints marked ⚠ had failed requests and are left out of the headline.` : m === 'p95' ? '95th percentile latency at 50 connections. Shorter is better.' : 'Server memory (RSS) right after each run. Shorter is better.';
     $('#multi').innerHTML = scen.map(s => {
-      const max = Math.max(...T.map(t => R[s][t.k]?.[m] || 0));
+      const max = Math.max(...T.map(t => val(R[s][t.k], m) || 0));
       const wide = s === 'search' && scen.length % 3 === 1;
-      return `<div class="panel${wide ? ' wide' : ''}"><h3>${esc(s)}</h3>${wide ? '<div class="wcols"><div>' : ''}${T.map(t => { const v = R[s][t.k]?.[m]; const x = ratio(t.k, s);
-        return `<div class="brow"><span class="bn">${t.n}</span><span class="bt"><i style="width:${v ? Math.max(v / max * 100, 0.8) : 0}%;background:var(--${t.c})"></i></span><span class="bv">${fmt(m, v)}${m === 'rps' && t.k !== 'php' && x ? `<small>${fx(x)}×</small>` : ''}</span></div>`; }).join('')}${wide ? `</div><p>Postgres full-text search is the bottleneck here, so every runtime lands within ${fx(Math.max(...T.map(t => ratio(t.k, s) || 1)))}× of classic PHP. When the database is the limit, a faster language barely helps: add the right index or a search engine first.</p></div>` : ''}</div>`;
+      const bad = !clean(s);
+      const why = bad ? T.filter(t => R[s][t.k] && (R[s][t.k].bad || R[s][t.k].err)).map(t => { const v = R[s][t.k];
+        return `${t.n}: ${okPct(v).toFixed(1)}% succeeded (${[v.bad ? `${v.bad.toLocaleString('en')} HTTP errors` : '', v.err ? `${v.err.toLocaleString('en')} client connection errors` : ''].filter(Boolean).join(', ')})`; }).join('; ') : '';
+      return `<div class="panel${wide ? ' wide' : ''}${bad ? ' flag' : ''}"><h3>${esc(s)}${bad ? ' <span class="warnmark" title="Some requests failed">⚠</span>' : ''}</h3>${wide ? '<div class="wcols"><div>' : ''}${T.map(t => { const raw = R[s][t.k]; const v = val(raw, m); const x = ratio(t.k, s);
+        return `<div class="brow"><span class="bn">${t.n}</span><span class="bt"><i style="width:${v ? Math.max(v / max * 100, 0.8) : 0}%;background:var(--${t.c})"></i></span><span class="bv">${fmt(m, v)}${m === 'rps' && t.k !== 'php' && x ? `<small>${fx(x)}×</small>` : ''}</span></div>`; }).join('')}${bad ? `<p class="pnote">⚠ Left out of the headline. ${esc(why)}. See “Errors in the PHP runs” below.</p>` : ''}${wide ? `</div><p>Postgres full-text search is the bottleneck here, so every runtime lands within ${fx(Math.max(...T.map(t => ratio(t.k, s) || 1)))}× of classic PHP. When the database is the limit, a faster language barely helps: add the right index or a search engine first.</p></div>` : ''}</div>`;
     }).join('');
   };
   draw('rps');
+  // P3-28: every number on the page as JSON or CSV, built in the browser from data/bench.js.
+  $('#bench').addEventListener('click', e => {
+    const a = e.target.closest('[data-dl]'); if (!a) return;
+    e.preventDefault();
+    const cols = ['run', 'date', 'where', 'scenario', 'runtime', 'ok_rps', 'rps', 'p50', 'p95', 'p99', 'max', 'ok', 'bad', 'err', 'aborted', 'rss'];
+    const rows = runs.flatMap(r => Object.entries(r.results).flatMap(([sc, ts]) => Object.entries(ts).map(([rt, v]) => ({ run: r.id, date: r.date, where: r.where, scenario: sc, runtime: rt, ...v }))));
+    const csv = [cols.join(','), ...rows.map(o => cols.map(c => { const x = o[c] ?? ''; return /[",\n]/.test(String(x)) ? `"${String(x).replace(/"/g, '""')}"` : x; }).join(','))].join('\n');
+    const body = a.dataset.dl === 'csv' ? csv : JSON.stringify({ units: { ok_rps: '2xx responses per second', rps: 'requests sent per second', p50: 'ms', rss: 'MB', aborted: 'cut off when the run ended' }, runs }, null, 2);
+    const url = URL.createObjectURL(new Blob([body], { type: a.dataset.dl === 'csv' ? 'text/csv' : 'application/json' }));
+    const dl = Object.assign(document.createElement('a'), { href: url, download: `laravel-benchmark.${a.dataset.dl}` });
+    document.body.append(dl); dl.click(); dl.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+  });
   $('#metric').addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (!b) return; $$('#metric .chip').forEach(x => x.setAttribute('aria-pressed', x === b)); draw(b.dataset.m); });
   $('#full').innerHTML = runs.map(r => `<h3 style="margin:18px 0 4px">${esc(r.title)}</h3><p class="meter-l">${esc(r.date)} · ${esc(r.where)} · ${r.conns} connections, ${r.secs} s per run${r.note ? ' · ' + esc(r.note) : ''}</p>
-    <div class="scroll"><table class="tbl num"><thead><tr><th>Scenario</th><th>Runtime</th><th>req/s</th><th>p50 ms</th><th>p95 ms</th><th>p99 ms</th><th>max ms</th><th>2xx</th><th>non-2xx</th><th>errors</th><th>RSS MB</th></tr></thead><tbody>
+    <div class="scroll"><table class="tbl num"><thead><tr><th>Scenario</th><th>Runtime</th><th>2xx/s</th><th>sent/s</th><th>p50 ms</th><th>p95 ms</th><th>p99 ms</th><th>max ms</th><th>2xx</th><th>non-2xx</th><th>client errors</th><th>cut off at end</th><th>RSS MB</th></tr></thead><tbody>
     ${ORDER.filter(s => r.results[s]).flatMap(s => T.filter(t => r.results[s][t.k]).map((t, i) => { const v = r.results[s][t.k];
-      return `<tr><th>${i ? '' : esc(s)}</th><td>${dot(t.c)}${t.n}</td>${['rps', 'p50', 'p95', 'p99', 'max', 'ok', 'bad', 'err', 'rss'].map(k => `<td>${v[k] == null ? '–' : k === 'rps' || k === 'ok' || k === 'bad' || k === 'err' ? Number(v[k]).toLocaleString('en') : v[k]}</td>`).join('')}</tr>`; })).join('')}
+      return `<tr><th>${i ? '' : esc(s)}</th><td>${dot(t.c)}${t.n}</td>${['ok_rps', 'rps', 'p50', 'p95', 'p99', 'max', 'ok', 'bad', 'err', 'aborted', 'rss'].map(k => `<td>${v[k] == null ? '–' : ['ok_rps', 'rps', 'ok', 'bad', 'err', 'aborted'].includes(k) ? Number(v[k]).toLocaleString('en') : v[k]}</td>`).join('')}</tr>`; })).join('')}
     </tbody></table></div>`).join('');
 }
 

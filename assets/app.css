@@ -185,6 +185,9 @@ body:not(.nowrap) pre code{white-space:pre-wrap;overflow-wrap:anywhere}
 .multi{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(380px,100%),1fr));gap:20px}
 .panel{border:1px solid var(--line);border-radius:12px;padding:20px 22px;background:var(--panel)}
 .panel.wide{grid-column:1/-1}
+.panel.flag{border-color:color-mix(in srgb,var(--laravel) 45%,var(--line))}
+.warnmark{color:var(--laravel);font-size:.85em}
+.pnote{margin-top:12px;font-size:14px;line-height:1.55;color:var(--muted)}
 .wcols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:center}
 .wcols p{color:var(--muted);font-size:15.5px;max-width:60ch}
 @media(max-width:900px){.wcols{grid-template-columns:minmax(0,1fr);gap:10px}}

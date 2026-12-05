@@ -42,7 +42,7 @@
 </div></header>
 <main id="main" tabindex="-1">
 <section class="field"><div class="wrap">
-<div style="display:grid;gap:14px"><h1 id="bh">One Laravel API, rebuilt in Go and Rust: 15× to 194× the throughput of classic PHP</h1>
+<div style="display:grid;gap:14px"><h1 id="bh">One Laravel API, rebuilt in Go and Rust: 15× to 195× the successful throughput of classic PHP</h1>
 <p class="lede" id="bl">A real production API was ported line for line to Laravel for Go and Laravel for Rust and load-tested against classic Laravel and Laravel Octane, with all four on the same Postgres and Redis. Octane narrowed the gap. Full-text search barely moved, because the database was the bottleneck for every runtime.</p></div>
 <div class="stats" id="bstats"></div>
 </div></section>
@@ -67,7 +67,7 @@
 
 <section class="sec" id="results"><header><h2>Results</h2><p id="rl">Each panel is one endpoint. Longer bars are better for throughput; shorter bars are better for latency and memory.</p></header>
 <div class="bar" style="position:static"><div class="seg" id="metric"><span class="lbl">Measure</span>
-<button type="button" class="chip" data-m="rps" aria-pressed="true">Requests per second</button>
+<button type="button" class="chip" data-m="rps" aria-pressed="true">Successful req/s</button>
 <button type="button" class="chip" data-m="p95" aria-pressed="false">p95 latency</button>
 <button type="button" class="chip" data-m="rss" aria-pressed="false">Memory (RSS)</button></div>
 <div class="seg" id="legend"></div></div>
@@ -81,7 +81,8 @@
 <div class="card"><h3><i class="dot" style="--c:var(--octane)"></i>Laravel Octane</h3><p>The same branch with Octane 2 on FrankenPHP workers (<code>--workers=auto</code>, 10,000 max requests). The app boots once per worker.</p></div>
 <div class="card"><h3><i class="dot" style="--c:var(--go)"></i>Laravel for Go</h3><p><code>go.laravel.com</code> v0.2.0 on Go 1.27, built with <code>go build</code> and run as a single binary.</p></div>
 <div class="card"><h3><i class="dot" style="--c:var(--rust)"></i>Laravel for Rust</h3><p><code>laravel-rust</code> 0.2.0 on Axum 0.8 and Tokio, Rust 2024 edition, release build with the mimalloc allocator.</p></div>
-<div class="card"><h3>Load</h3><p><a href="https://github.com/hatoo/oha" target="_blank" rel="noopener">oha</a> with 50 open connections. Each scenario and target got a 5-second warm-up, then 20 seconds of measurement, one at a time. Random path parameters prevent caching. Memory is the server's resident set size right after the run.</p></div>
+<div class="card"><h3>Load</h3><p><a href="https://github.com/hatoo/oha" target="_blank" rel="noopener">oha</a> with 50 open connections. Each scenario and target got a 5-second warm-up, then 20 seconds of measurement, one at a time. Random path parameters prevent caching. Memory is the server's resident set size right after the run. Throughput counts successful (2xx) responses only. When the 20 seconds run out, oha cancels the requests still in flight (at most one per connection); the full table lists them as “cut off at end”, not as failures.</p></div>
+<div class="card"><h3>Reproduce it</h3><p>Each measured run was <code>oha -z 20s -c 50 --no-tui --rand-regex-url -m GET -H "Accept: application/json" --output-format json URL</code>, after an unmeasured 5-second run with the same flags. The app itself is private, so its code is not published, but every number on this page is downloadable: <a href="#" data-dl="json">results as JSON</a> · <a href="#" data-dl="csv">as CSV</a>. <code>scripts/import-bench.py</code> in the <a href="https://github.com/sanampatel/laravel-compare" target="_blank" rel="noopener">repo</a> turns oha output into this page's data.</p></div>
 <div class="card"><h3>Machine</h3><p>Apple M1 Pro laptop with 10 cores and 32 GB of RAM, run on 4 December 2026. Postgres and Redis ran locally, so database-bound scenarios compete with the app for CPU.</p></div>
 </div>
 </section>
@@ -92,7 +93,7 @@
 <div class="card"><h3>Compiled ports win on CPU and JSON</h3><p>The gap is widest where PHP spends time booting, computing or encoding JSON: status, options, quotes and chart.</p></div>
 <div class="card"><h3>The database sets the ceiling</h3><p>Full-text search ran at about 80 to 110 requests per second on every runtime. When Postgres is the bottleneck, the language barely matters: fix the query and the indexes first.</p></div>
 <div class="card"><h3>Memory follows the model</h3><p>The Go and Rust binaries stayed at 30 to 105 MB while serving thousands of requests per second. PHP sat at 170 to 310 MB.</p></div>
-<div class="card"><h3>Errors in the PHP runs</h3><p id="errnote">Classic PHP opens a new Postgres and Redis connection per request. On macOS the closed sockets pile up in TIME_WAIT and run out of ephemeral ports, which showed up as HTTP 500s on chart and options. Octane hit connection errors in the main run, but its re-run was clean (see the full table).</p></div>
+<div class="card"><h3>Errors in the PHP runs</h3><p id="errnote">Classic PHP opens new Postgres and Redis connections on every request. On macOS the closed sockets pile up in TIME_WAIT until the machine runs out of ephemeral ports. In the main run PHP answered 23% of options requests and 7% of chart requests with HTTP 500; a re-run six minutes later still failed about 3% of both. Octane's load generator hit the same port limit as client connection errors in the main run, and its re-run was clean. Both endpoints are flagged ⚠ and left out of the headline. A cloud run on separate machines should remove the problem.</p></div>
 <div class="card"><h3>Version 0.2 frameworks</h3><p>Laravel for Rust's first beta came out on 1 December 2026 and Laravel for Go's on 2 December; both were days old when this ran on v0.2. Their numbers will move as they mature, and so may Laravel's. The freshness script on this site flags new releases so the page can be re-run.</p></div>
 </div>
 </section>
