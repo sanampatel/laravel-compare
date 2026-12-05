@@ -134,7 +134,7 @@ function renderRef(page) {
       return `<section class="cell${c.k === active ? ' on' : ''}" data-col="${c.k}"><div class="ch"><span class="nm">${dot(c.k)}${NAMES[c.k]}${since}</span>`
         + `<button class="ibtn" type="button" data-copy="${key}:${c.k}">Copy</button>`
         + (run ? `<a class="ibtn" href="${esc(run.u)}" target="_blank" rel="noopener"${run.pre ? ` data-precopy="${key}:${c.k}"` : ''}>${run.t}</a>` : '')
-        + `</div><pre tabindex="0" role="region" aria-label="${esc(NAMES[c.k])} code"><code>${hl(code, c.hl)}</code></pre></section>`;
+        + `</div><pre tabindex="0" role="group" aria-label="${esc(NAMES[c.k])} code: ${esc(t.title)}"><code>${hl(code, c.hl)}</code></pre></section>`;
     }).join('');
     const notes = (t.notes || []).map(n => `<li data-k="${esc(n.k)}" style="--c:var(--${all.includes(n.k) ? n.k : n.k === 'warn' ? 'laravel' : 'ink'})"><b class="k-l">${esc(NAMES[n.k] || n.k)}.</b> ${md(n.t)}</li>`).join('');
     const docs = (t.docs || []).map(d => `<a href="${esc(d.u)}" target="_blank" rel="noopener" data-k="${esc(d.k)}">${dot(d.k)}${esc(d.t)}</a>`).join('');
