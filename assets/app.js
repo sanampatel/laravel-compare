@@ -155,7 +155,7 @@ function renderRef(page) {
     rail.innerHTML = `<details ${matchMedia('(min-width:1101px)').matches ? 'open' : ''}><summary>Contents <span class="meter-l">${done.size ? 'progress saved' : ''}</span></summary><div class="in">` + levels.map(l => {
       const ts = l.topics || [];
       const d = ts.filter(t => done.has(`${page}:${t.id}`)).length;
-      return `<h4><a href="#${esc(l.id)}" style="text-decoration:none">${esc(l.title)}</a></h4><div class="meter" aria-hidden="true"><i style="width:${ts.length ? (d / ts.length * 100) : 0}%"></i></div><div class="meter-l">${d} of ${ts.length} learned</div>
+      return `<h4><a href="#${esc(l.id)}" style="text-decoration:none">${esc(l.title)}</a><span class="cnt" title="${d} of ${ts.length} topics marked as learned">${d ? `${d}/${ts.length} learned` : `${ts.length} topics`}</span></h4>${d ? `<div class="meter" role="progressbar" aria-valuenow="${d}" aria-valuemax="${ts.length}" aria-label="${esc(l.title)} learned"><i style="width:${d / ts.length * 100}%"></i></div>` : ''}
         <ol>${ts.map(t => `<li><a href="#t-${esc(t.id)}" data-for="t-${esc(t.id)}" class="${done.has(`${page}:${t.id}`) ? 'done' : ''}">${esc(t.title)}</a></li>`).join('')}</ol>`;
     }).join('') + '</div></details>';
   };

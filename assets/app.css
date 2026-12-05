@@ -71,7 +71,9 @@ kbd{font-family:var(--mono);font-size:12px;border:1px solid currentColor;border-
 .rail li a:hover{background:var(--soft);color:var(--ink)}
 .rail li a.on{color:var(--ink);background:var(--soft);font-weight:600}
 .rail li a.done::after{content:"✓";margin-left:auto;color:var(--mintd);font-weight:700}
-.meter{height:6px;background:var(--soft);border:1px solid var(--line);border-radius:6px;overflow:hidden;margin:6px 0 2px}
+.rail h4{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.rail h4 .cnt{font-weight:500;font-size:12px;color:var(--muted);white-space:nowrap}
+.meter{height:4px;background:var(--soft);border:1px solid var(--line);border-radius:6px;overflow:hidden;margin:2px 0 8px}
 .meter i{display:block;height:100%;background:var(--mintd)}
 .meter-l{font-size:13px;color:var(--muted)}
 
