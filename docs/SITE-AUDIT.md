@@ -19,17 +19,20 @@ Audit of the live site on December 5, 2026. 48 items: 3 P1, 15 P2, 30 P3. Each i
 
 These three issues show readers a wrong fact, send them to playground runs that cannot work, or hide most of the site from crawlers.
 
-- [ ] **P1-01 · Laravel for Rust release month is wrong on /frameworks**
+- [x] **P1-01 · Laravel for Rust release month is wrong on /frameworks**  
+  _Status: fixed in af92a29._
     - Where: /frameworks, comparison table, Status row, Laravel for Rust column.
     - Problem: It says "Beta, v0.2 (November 2026)". Laravel published the first Laravel Rust beta on December 1, 2026 ([Laravel blog](https://laravel.com/blog/introducing-laravel-for-rust)), so v0.2 cannot date from November.
     - Fix: Change it to "Beta, v0.2 (December 2026)" and search the data files for any other November date for Laravel for Rust.
     - Done when: Both beta columns say December 2026.
-- [ ] **P1-02 · Playground buttons on framework snippets can't run the code**
+- [x] **P1-02 · Playground buttons on framework snippets can't run the code**  
+  _Status: fixed in a9c7931._
     - Where: `runLink()` in assets/app.js; /frameworks.
     - Problem: 14 Laravel snippets get "Copy + 3v4l ↗" and the Laravel for Rust "lifecycle" snippet gets "Run ↗". 3v4l has no Laravel classes and the Rust Playground has no `laravel` crate, so every run fails. The check only skips code containing `Illuminate`, `Route::` or `artisan`.
     - Fix: Return no run link on framework pages (`data-page="fw"`), i.e. for the `laravel`, `lgo` and `lrust` snippet languages.
     - Done when: /frameworks shows only "Copy" buttons, and the Languages page still shows its playground links.
-- [ ] **P1-03 · The content only exists after JavaScript runs**
+- [x] **P1-03 · The content only exists after JavaScript runs**  
+  _Status: fixed in 43d6041._
     - Where: all five pages. The HTML Vercel serves is 4 to 11 KB.
     - Problem: The served HTML holds only the header and hero. With JavaScript off, the home page shows 1,878 characters of text and none of its 40 topics, and /packages shows only its intro. Crawlers that skip JavaScript, link-preview bots and AI crawlers see almost nothing, and there is no `<noscript>` notice.
     - Fix: Prerender each page at build time (run the render code from app.js in Node over data/*.js, or move to a static site generator) and keep app.js for filters, search and progress. Add a `<noscript>` line until then.
@@ -39,47 +42,56 @@ These three issues show readers a wrong fact, send them to playground runs that 
 
 The layouts hold up: nothing overflows sideways at 390 px, and the filters, progress tracking, copy buttons and j/k keys all work. The gaps are hidden tabs on mobile and code that is cut off by default on desktop.
 
-- [ ] **P2-01 · Mobile nav hides Benchmarks and Toolkit**
+- [x] **P2-01 · Mobile nav hides Benchmarks and Toolkit**  
+  _Status: fixed in 2dd32bd._
     - Where: header `nav.nav` at widths below about 470 px.
     - Problem: At 390 px the nav scrolls sideways with no cue, so Benchmarks and Toolkit start off-screen. On /toolkit the active tab sits at x 424 to 488, outside the viewport.
     - Fix: Add an edge fade or arrow, and on load scroll `a[aria-current]` into view (`inline: 'center'`). Or wrap the nav to two rows.
     - Done when: At 390 px every page shows its own active tab and it is clear more tabs exist.
-- [ ] **P2-02 · Most code is cut off on desktop by default**
+- [x] **P2-02 · Most code is cut off on desktop by default**  
+  _Status: fixed in 247267a._
     - Where: Languages and Frameworks pages, three-column layout at 1440 px.
     - Problem: Each code column is about 345 px wide and "Wrap code" starts off on desktop, so 118 of the 120 code blocks on the home page hide part of their lines behind a sideways scroll.
     - Fix: Start with wrapping on when all three columns show (mobile already does), or widen the code area. Keep the toggle and its saved choice.
     - Done when: With default settings at 1440 px, no home page code block needs sideways scrolling.
-- [ ] **P3-01 · "Wrap code" sits alone on a second row**
+- [x] **P3-01 · "Wrap code" sits alone on a second row**  
+  _Status: fixed in 2309c67._
     - Where: filter bar (`div.bar`) on Languages and Frameworks at 1440 px.
     - Problem: The bar wraps so that only "Wrap code" lands on a second line.
     - Fix: Group "Hide learned" and "Wrap code", or narrow the filter input, so the bar fits one row from 1280 px.
     - Done when: The bar is a single row at 1280 px and 1440 px.
-- [ ] **P3-02 · Sidebar contents ignore the filters**
+- [x] **P3-02 · Sidebar contents ignore the filters**  
+  _Status: fixed in 2309c67._
     - Where: `#rail` on Languages and Frameworks.
     - Problem: A filter that matches nothing still leaves all 43 sidebar links visible; level chips and "Hide learned" don't change the list either.
     - Fix: Hide or dim rail links whose topic is hidden and update the per-level counts.
     - Done when: The rail lists only the topics visible in the main column.
-- [ ] **P3-03 · A topic link can show a topic outside the selected level**
+- [x] **P3-03 · A topic link can show a topic outside the selected level**  
+  _Status: fixed in 2309c67._
     - Where: `goHash` in app.js.
     - Problem: With "Basics" selected, opening `#t-memory` shows that Advanced topic while the Basics chip stays pressed.
     - Fix: When the hash targets a hidden topic, switch the level filter to All and update `aria-pressed`.
     - Done when: The pressed chip always matches the topics on screen.
-- [ ] **P3-04 · The logo looks like a menu button (Decision needed)**
+- [ ] **P3-04 · The logo looks like a menu button (Decision needed)**  
+  _Status: decision needed (not changed)._
     - Where: `.brand` SVG in the header.
     - Problem: Three stacked bars read as a hamburger icon, but tapping it just reloads the home page.
     - Fix: The owner picks a new mark, or the site gains a real menu.
     - Done when: The logo can't be mistaken for a menu.
-- [ ] **P3-05 · The mobile search button shows only "/"**
+- [x] **P3-05 · The mobile search button shows only "/"**  
+  _Status: fixed in 0a3dc3f._
     - Where: `button.kbtn` on narrow screens.
     - Problem: The only visible label is the `/` key hint, which means nothing on a touch screen.
     - Fix: Show a magnifier icon on narrow or touch screens and keep the `/` hint on desktop.
     - Done when: At 390 px the button shows a search icon and keeps its "Search everything" accessible name.
-- [ ] **P3-06 · Package category chips overflow without a cue**
+- [x] **P3-06 · Package category chips overflow without a cue**  
+  _Status: fixed in 9d5e0e5, 0ac18e7, 267d4eb._
     - Where: the 18-chip category row on /packages.
     - Problem: The row is cut off at the right edge ("Queues, jobs & schedul") on desktop and mobile, with no sign that it scrolls.
     - Fix: Add an edge fade, or let the chips wrap on desktop.
     - Done when: The row's continuation is visible, or all chips show at 1440 px.
-- [ ] **P3-07 · Footer page order differs from the header**
+- [x] **P3-07 · Footer page order differs from the header**  
+  _Status: fixed in e6c99a5._
     - Where: footer "Pages" list on every page.
     - Problem: The footer lists Toolkit before Benchmarks; the header lists Benchmarks first.
     - Fix: Render both lists from one shared array in header order.
@@ -89,37 +101,44 @@ The layouts hold up: nothing overflows sideways at 390 px, and the filters, prog
 
 The content is current. The latest versions it lists (PHP 8.6.0, Go 1.27.4, Rust 1.100.1, Laravel 13.45.0, both betas at 0.2.0) match the official release announcements, and every package registry link resolves. Besides P1-01, the problems are playground buttons that cannot work, one broken badge and a few small inconsistencies.
 
-- [ ] **P2-03 · Playground buttons on Languages snippets that cannot run there**
+- [x] **P2-03 · Playground buttons on Languages snippets that cannot run there**  
+  _Status: fixed in 5a98bb3._
     - Where: Languages page; `runLink()` in app.js.
     - Problem: "Copy + 3v4l" appears on PHP snippets that need Composer packages or a database: async (amphp), cancellation (Guzzle), dates-time (Carbon), testing (PHPUnit), database (PDO to PostgreSQL) and modules (several files). "Run" appears on the Rust modules snippet (`mod billing;` lives in another file) and http-server (starts a server).
     - Fix: Add a per-snippet `run: false` flag in the data and honour it in `runLink()`. Also confirm `chrono_tz`, `tokio_util` and `axum` are on the Rust Playground's crate list.
     - Done when: Every playground button on the site opens code that runs there.
-- [ ] **P2-04 · A broken version badge on /packages**
+- [x] **P2-04 · A broken version badge on /packages**  
+  _Status: fixed in e4c8ab4._
     - Where: the `benchstat` entry, `G('golang.org/x/perf', 'golang/perf', …)` at data/packages.js line 269.
     - Problem: The badge reads GitHub tags and golang/perf has none, so it renders "no tags found".
     - Fix: Drop the version badge for this module or use a pkg.go.dev reference badge.
     - Done when: None of the 318 badges on /packages shows an error.
-- [ ] **P2-05 · Product names differ from Laravel's own (Decision needed)**
+- [ ] **P2-05 · Product names differ from Laravel's own (Decision needed)**  
+  _Status: decision needed (not changed). The second audit checked both names against the official sites and says to keep them._
     - Where: every page, including titles and meta descriptions.
     - Problem: The site says "Laravel for Go" and "Laravel for Rust". Laravel's site and blog titles say "Laravel Go" and "Laravel Rust"; "for" only appears in the blog URL slugs. People will search for the official names.
     - Fix: If the owner agrees, rename to "Laravel Go" and "Laravel Rust", mentioning the longer form once on /frameworks.
     - Done when: Naming matches laravel.com.
-- [ ] **P3-08 · Frameworks table omits the Rust minimum version**
+- [x] **P3-08 · Frameworks table omits the Rust minimum version**  
+  _Status: fixed in ec8d073._
     - Where: /frameworks table, Language row.
     - Problem: The Go column says "Go 1.27+" but the Rust column only "Rust, 2024 edition", although the install snippet and data/targets.js say Rust 1.99+.
     - Fix: Change it to "Rust 1.99+, 2024 edition".
     - Done when: Both framework columns state a minimum version.
-- [ ] **P3-09 · "Weeks old" overstates the betas' age**
+- [x] **P3-09 · "Weeks old" overstates the betas' age**  
+  _Status: fixed in 750576e._
     - Where: /benchmarks, "Version 0.2 frameworks" card.
     - Problem: Laravel Rust launched December 1, 2026 and Laravel Go a day later, so at the December 5 review they were days old.
     - Fix: Say "days old" or give the release dates.
     - Done when: The wording matches the release dates.
-- [ ] **P3-10 · The footer's version note doesn't fit /frameworks**
+- [x] **P3-10 · The footer's version note doesn't fit /frameworks**  
+  _Status: fixed in e6c99a5._
     - Where: footer "Accuracy" text, shared by every page.
     - Problem: It says snippets target Go 1.24+, but Laravel for Go snippets need Go 1.27+ and Laravel for Rust needs Rust 1.99+.
     - Fix: Show the versions for the current page, or list both sets.
     - Done when: The footer on /frameworks names the versions its snippets need.
-- [ ] **P3-11 · Two benchmark panels compare against PHP runs that returned errors (Decision needed)**
+- [x] **P3-11 · Two benchmark panels compare against PHP runs that returned errors (Decision needed)**  
+  _Status: addressed through the second (ChatGPT) audit: charts now compare successful requests only, both panels are flagged ⚠ with success rates, and they are left out of the headline (16667eb, 255250a)._
     - Where: /benchmarks, chart and options panels.
     - Problem: The page says classic PHP returned HTTP 500s on chart and options (macOS ran out of ephemeral ports). Those runs still produce the 23× to 53× multipliers shown there.
     - Fix: Footnote those cells and show error rates, or re-run classic PHP with the port problem fixed.
@@ -129,72 +148,86 @@ The content is current. The latest versions it lists (PHP 8.6.0, Go 1.27.4, Rust
 
 The basics are in place: robots.txt, a five-URL sitemap, canonical tags, meta descriptions, HTTPS with HSTS, and pages that load in about one second. The main gaps are redirects on every internal link, missing preview images, and loading all the site's data on every page.
 
-- [ ] **P2-06 · Internal links point at .html URLs that redirect**
+- [x] **P2-06 · Internal links point at .html URLs that redirect**  
+  _Status: fixed in 43d6041._
     - Where: header nav, brand link, footer, hero buttons, and the `PAGEFILE` map that search results use in app.js.
     - Problem: Links use index.html, frameworks.html and so on. Vercel answers each with a 308 to the clean URL, which the canonical tags and sitemap already use. Every page change costs an extra round trip.
     - Fix: Link to /, /frameworks, /packages, /benchmarks and /toolkit everywhere, search results included.
     - Done when: Clicking every nav link and a search result causes no 308 in DevTools.
-- [ ] **P2-07 · Link previews have no image**
+- [x] **P2-07 · Link previews have no image**  
+  _Status: fixed in c368dbb._
     - Where: `<head>` on all five pages.
     - Problem: Pages set only og:title, og:description, og:type and og:url. Without og:image, og:site_name or Twitter card tags, Slack, X and LinkedIn show a bare link.
     - Fix: Add a 1200×630 og:image (one shared image is fine to start), og:site_name "Polyglot Artisan" and `twitter:card` = `summary_large_image`.
     - Done when: A link-preview checker shows an image card for each page.
-- [ ] **P2-08 · Page titles are inconsistent and unbranded**
+- [x] **P2-08 · Page titles are inconsistent and unbranded**  
+  _Status: fixed in f209c0f._
     - Where: `<title>` and og:title.
     - Problem: The titles are "PHP vs Go vs Rust", "Laravel vs Laravel for Go vs Rust" (which drops "Laravel for" before Rust), "PHP Go Rust packages", "Laravel PHP Go Rust benchmark" and "Polyglot toolkit". None names the site.
     - Fix: Use one pattern, e.g. "PHP vs Go vs Rust, side by side | Polyglot Artisan", under about 60 characters, with the naming chosen in P2-05.
     - Done when: All five titles follow the pattern.
-- [ ] **P2-09 · Missing pages show Vercel's plain-text error**
+- [x] **P2-09 · Missing pages show Vercel's plain-text error**  
+  _Status: fixed in 725fd06._
     - Where: any unknown URL, e.g. /this-page-does-not-exist.
     - Problem: It returns Vercel's 79-byte plain-text NOT_FOUND body with no navigation.
     - Fix: Add a 404.html in the site's style with links to the five pages and the search; Vercel serves it with status 404.
     - Done when: Unknown URLs return 404 with the branded page.
-- [ ] **P2-10 · Every page downloads all the data**
+- [ ] **P2-10 · Every page downloads all the data**  
+  _Status: skipped: about 160 KB compressed in total, cached for a year, and search needs every page's data._
     - Where: the script tags on every page.
     - Problem: All 11 data files load everywhere, about 480 KB of JavaScript (160 KB compressed), even on /benchmarks, which needs only bench.js and the small version files. Search is the reason: it indexes everything.
     - Fix: Load only each page's data. Build a small search index (title, page, anchor) at build time and fetch it when the palette first opens.
     - Done when: /benchmarks loads under 50 KB of data scripts and search still finds all 334 entries.
-- [ ] **P2-11 · The footer jumps on load (layout shift 0.27 on desktop)**
+- [x] **P2-11 · The footer jumps on load (layout shift 0.27 on desktop)**  
+  _Status: resolved by P1-03: the build prerenders every page, so nothing jumps when app.js runs._
     - Where: /packages and /toolkit at 1440 px.
     - Problem: The page first paints with an empty main area, so the footer shows in view and is then pushed down when JavaScript renders. The measured shift is 0.273, above the 0.25 "poor" threshold.
     - Fix: P1-03 removes it. Until then, give `main` a minimum height of 100vh.
     - Done when: Layout shift stays under 0.1 on both pages.
-- [ ] **P2-12 · /packages makes about 320 live requests to shields.io**
+- [x] **P2-12 · /packages makes about 320 live requests to shields.io**  
+  _Status: fixed in e4c8ab4._
     - Where: version badges on /packages.
     - Problem: Scrolling the page requests 318 badge images from img.shields.io. One timed out with HTTP 408 during testing and silently disappeared. The images have no width or height.
     - Fix: Render versions as text pills from data/versions.js, which scripts/freshness.mjs already writes at build time. Keep shields only as a fallback, with sizes set.
     - Done when: /packages shows current versions with no third-party image requests.
-- [ ] **P3-12 · Trailing-slash URLs serve duplicate pages**
+- [x] **P3-12 · Trailing-slash URLs serve duplicate pages**  
+  _Status: fixed in 43d6041._
     - Where: e.g. /frameworks/.
     - Problem: It returns the page with status 200 instead of redirecting. The canonical tag limits the damage.
     - Fix: Set `"trailingSlash": false` in vercel.json.
     - Done when: /frameworks/ redirects to /frameworks.
-- [ ] **P3-13 · No structured data**
+- [x] **P3-13 · No structured data**  
+  _Status: fixed in 87519cd._
     - Where: all pages.
     - Problem: The pages carry no JSON-LD.
     - Fix: Add `WebSite` and `BreadcrumbList` everywhere, plus `TechArticle` with `dateModified` from the review date on content pages.
     - Done when: Google's Rich Results Test reads the markup without errors.
-- [ ] **P3-14 · Scripts and CSS are cached without fingerprints**
+- [x] **P3-14 · Scripts and CSS are cached without fingerprints**  
+  _Status: fixed in 43d6041._
     - Where: /assets/* and /data/*.js, sent with `Cache-Control: public, max-age=3600`.
     - Problem: For up to an hour after a deploy, returning visitors can run new HTML against an old app.js or old data files.
     - Fix: Add content hashes to the file names (or a `?v=<hash>` query) and serve them as immutable for a year.
     - Done when: Each deploy changes the asset URLs and assets are cached long-term.
-- [ ] **P3-15 · Fonts load from Google**
+- [x] **P3-15 · Fonts load from Google**  
+  _Status: fixed in 40f4689._
     - Where: the fonts.googleapis.com stylesheet in every `<head>`.
     - Problem: Three font families load from a third party through render-blocking CSS, and each visit sends the visitor's IP address to Google.
     - Fix: Self-host Inter, JetBrains Mono and Space Grotesk as WOFF2 subsets with `font-display: swap`, and preload the heading font.
     - Done when: No requests go to Google's font hosts.
-- [ ] **P3-16 · Few security headers**
+- [x] **P3-16 · Few security headers**  
+  _Status: fixed in a5fd46b._
     - Where: response headers (vercel.json).
     - Problem: Only Strict-Transport-Security and X-Content-Type-Options are sent.
     - Fix: Add a Content-Security-Policy covering the hosts in use, `frame-ancestors 'none'`, `Referrer-Policy: strict-origin-when-cross-origin` and a Permissions-Policy.
     - Done when: securityheaders.com grades the site A and every feature still works.
-- [ ] **P3-17 · No favicon.ico, touch icon or manifest**
+- [x] **P3-17 · No favicon.ico, touch icon or manifest**  
+  _Status: fixed in c368dbb._
     - Where: site root.
     - Problem: The only icon is an inline SVG data URI. /favicon.ico, /apple-touch-icon.png and a web manifest all return 404, so iOS home-screen bookmarks and some crawlers get no icon.
     - Fix: Add favicon.ico, a 180×180 apple-touch-icon.png and a small site.webmanifest, linked from `<head>`.
     - Done when: All three return 200.
-- [ ] **P3-18 · Colours break in older browsers**
+- [x] **P3-18 · Colours break in older browsers**  
+  _Status: fixed in 02e5fd7._
     - Where: app.css, which defines every colour with `light-dark()`.
     - Problem: Browsers without `light-dark()` (Safari before 17.5, Chrome before 123) drop each declaration that uses it, so the site renders without its colours.
     - Fix: Declare plain light-theme values first and the `light-dark()` versions after them, or use a `prefers-color-scheme` block.
@@ -204,32 +237,38 @@ The basics are in place: robots.txt, a five-URL sitemap, canonical tags, meta de
 
 axe-core 4.14 (WCAG 2.2 AA rules, light and dark themes, all five pages) found no critical issues. The pages declare their language, use landmarks, show a visible focus ring and name every control, and dark mode passes the contrast checks. These fixes remain.
 
-- [ ] **P2-13 · Code comments fail contrast in light mode**
+- [x] **P2-13 · Code comments fail contrast in light mode**  
+  _Status: fixed in 8913965._
     - Where: `--cm` in app.css: `#767676` text on the `#f7f7f5` code panel.
     - Problem: Comments measure 4.23:1, below the 4.5:1 AA minimum. axe flags 412 elements on / and 347 on /frameworks, and comments carry much of each snippet's explanation.
     - Fix: Darken the light value, e.g. to `#6b6b6b` (about 5:1). The dark value already passes.
     - Done when: axe reports no color-contrast violations in light mode.
-- [ ] **P2-14 · Keyboard users can't scroll code blocks**
+- [x] **P2-14 · Keyboard users can't scroll code blocks**  
+  _Status: fixed in 5303e31._
     - Where: `<pre>` in topic cards on Languages and Frameworks.
     - Problem: 117 code blocks on / and 120 on /frameworks scroll sideways but can't take focus, so keyboard users can't reach the hidden part of each line (axe rule scrollable-region-focusable).
     - Fix: Give scrollable `<pre>` elements `tabindex="0"`, `role="region"` and an `aria-label` such as "Go code". P2-02 reduces how many need it.
     - Done when: axe reports no scrollable-region-focusable violations.
-- [ ] **P2-15 · The search dialog lets focus escape and doesn't announce results**
+- [x] **P2-15 · The search dialog lets focus escape and doesn't announce results**  
+  _Status: fixed in 6749522._
     - Where: the `.pal` overlay and `#palq` input in app.js.
     - Problem: The dialog has `role="dialog"` and a label but no `aria-modal`, and once Tab passes the last result, focus moves to the page behind while the dialog stays open. The input isn't a combobox and the results aren't a listbox, so screen readers don't hear the result count or which result is highlighted.
     - Fix: Trap focus in the dialog (or make the page behind it `inert`) and add `aria-modal="true"`. Use `role="combobox"` with `aria-expanded`, `aria-controls` and `aria-activedescendant` on the input, `listbox`/`option` roles on results, and a polite live region for the count. Return focus to the trigger on close.
     - Done when: Tab stays inside the open dialog, and VoiceOver or NVDA reads the count and the highlighted result.
-- [ ] **P3-19 · Heading levels skip**
+- [x] **P3-19 · Heading levels skip**  
+  _Status: fixed in 1e8df03._
     - Where: sidebar level labels (`h4` right after the page `h1`) on Languages and Frameworks; `h4` cards under `h2` sections on /benchmarks and /toolkit.
     - Problem: Levels jump from H1 to H4 and from H2 to H4 (axe rule heading-order).
     - Fix: Use h2 or h3 to match the structure, or styled non-heading text for the sidebar labels.
     - Done when: axe reports no heading-order issues.
-- [ ] **P3-20 · Comparison tables have an empty header cell**
+- [x] **P3-20 · Comparison tables have an empty header cell**  
+  _Status: fixed in b3b9842._
     - Where: top-left `<th>` of the overview tables on / and /frameworks.
     - Problem: An empty column header gives screen readers nothing to announce.
     - Fix: Add visually hidden text such as "Aspect", or make the cell a `<td>`.
     - Done when: axe reports no empty-table-header issues.
-- [ ] **P3-21 · No skip link**
+- [x] **P3-21 · No skip link**  
+  _Status: fixed in 362a3ff._
     - Where: start of `<body>` on every page.
     - Problem: The first Tab lands on the logo, so keyboard users pass through the header on every page.
     - Fix: Add a "Skip to content" link that appears on focus and targets `main`.
@@ -239,47 +278,56 @@ axe-core 4.14 (WCAG 2.2 AA rules, light and dark themes, all five pages) found n
 
 These additions would round the site out. They are all P3, so treat them as a backlog after the fixes above.
 
-- [ ] **P3-22 · "Suggest an edit" link on every topic**
+- [x] **P3-22 · "Suggest an edit" link on every topic**  
+  _Status: fixed in c9707aa._
     - Where: topic cards, package rows and toolkit tables.
     - Problem: A reference site gets errors reported by readers, but there is no way to report one.
     - Fix: Add a small link that opens a prefilled GitHub issue (page, topic ID, language) or the data file's edit view.
     - Done when: Every topic has the link and it pre-fills the topic ID.
-- [ ] **P3-23 · Shareable URLs for filters and search**
+- [x] **P3-23 · Shareable URLs for filters and search**  
+  _Status: fixed in 2309c67._
     - Where: level, column and text filters on Languages and Frameworks; the package filter.
     - Problem: Filter state lives only in memory or localStorage, so a view like "Advanced, Go and Rust only" can't be linked.
     - Fix: Mirror state in query parameters (e.g. `?level=advanced&show=go,rust&q=json`) with `history.replaceState`, and read them on load.
     - Done when: Copying the URL and opening it in a new window restores the same view.
-- [ ] **P3-24 · Most Go snippets can't be opened in a playground**
+- [ ] **P3-24 · Most Go snippets can't be opened in a playground**  
+  _Status: skipped for now: making Go snippets runnable means rewriting most of them as full programs. Worth a separate pass._
     - Where: Go snippets on the Languages page.
     - Problem: Only 2 of 40 Go snippets get "Copy + play", because the rest are fragments without `package main`. Rust gets 26 run links.
     - Fix: Add an optional runnable version per snippet in the data (full program with package and imports) and copy that version when the user opens the playground.
     - Done when: Most Go topics offer a working "Copy + play" link.
-- [ ] **P3-25 · The "CLI command translator" is a static table**
+- [x] **P3-25 · The "CLI command translator" is a static table**  
+  _Status: fixed in d837359._
     - Where: /toolkit.
     - Problem: The name suggests a tool you type into, but it is a fixed table.
     - Fix: Add a filter box above the table (type `migrate` or `cargo add` to narrow the rows), or rename it "CLI command map".
     - Done when: The heading matches what the section does.
-- [ ] **P3-26 · No print or PDF layout**
+- [x] **P3-26 · No print or PDF layout**  
+  _Status: fixed in 308744e._
     - Where: app.css has no `@media print` rules.
     - Problem: Printing a topic or the Rosetta map prints the header, filters and footer, and loses colour cues.
     - Fix: Add print styles that hide navigation and controls, wrap code, and keep language labels.
     - Done when: Print preview of /toolkit shows only the tables.
-- [ ] **P3-27 · Learning progress can't leave the browser**
+- [x] **P3-27 · Learning progress can't leave the browser**  
+  _Status: fixed in c9707aa._
     - Where: the "Learned" checkboxes, stored in localStorage (`pa:done`).
     - Problem: Clearing site data or switching device loses all progress.
     - Fix: Add "Export progress" and "Import progress" buttons that save and load a small JSON file.
     - Done when: Progress exported in one browser restores in another.
-- [ ] **P3-28 · Raw benchmark data isn't downloadable**
+- [x] **P3-28 · Raw benchmark data isn't downloadable**  
+  _Status: fixed in 255250a._
     - Where: /benchmarks.
     - Problem: Readers can't check or reuse the numbers, and the planned Laravel Cloud run is only a promise in the text.
     - Fix: Offer the results from data/bench.js as JSON and CSV downloads, and link the load-test scripts if they can be published.
     - Done when: The page has working download links.
-- [ ] **P3-29 · No about, contact or privacy details (Decision needed)**
+- [ ] **P3-29 · No about, contact or privacy details (Decision needed)**  
+  _Status: decision needed. The footer now names the author with X and LinkedIn links; there is still no about or privacy page._
     - Where: footer and a new /about page.
     - Problem: The site doesn't say who maintains it, how to get in touch, or that it stores progress in localStorage. It doesn't link to laravelfanboy.com either.
     - Fix: The owner supplies the details; then add a short /about page and footer links.
     - Done when: The footer links to About, contact and privacy information.
-- [ ] **P3-30 · The newest language features are tips, not topics (Decision needed)**
+- [ ] **P3-30 · The newest language features are tips, not topics (Decision needed)**  
+  _Status: decision needed (not changed)._
     - Where: Languages page.
     - Problem: PHP 8.5's pipe operator, PHP 8.6 partial function application, Go 1.27 generic methods and `encoding/json/v2` appear only as "New in" notes, and Rust 1.100's newly stable never type isn't covered. data/versions.js keeps these releases flagged until the content covers them.
     - Fix: The owner decides whether to raise the baseline versions or add dedicated topics.
