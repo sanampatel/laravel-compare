@@ -79,6 +79,7 @@ kbd{font-family:var(--mono);font-size:12px;border:1px solid currentColor;border-
 
 .bar{position:sticky;top:56px;z-index:20;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding:12px 0;margin-bottom:8px;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center}
 .bar.static{position:static;backdrop-filter:none;flex-direction:column;align-items:stretch}
+.bar.static .filter{flex:none;width:100%;max-width:360px}
 .seg{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .seg.scroll{flex-wrap:wrap;max-width:100%;gap:8px}
 @media(max-width:760px){
