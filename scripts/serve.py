@@ -3,12 +3,19 @@
 
     node scripts/build.mjs && python3 scripts/serve.py [port]    # http://127.0.0.1:4322
 """
-import http.server, os, sys
+import http.server, json, os, sys
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'dist')
 
+# Send the same site-wide headers as production (Content-Security-Policy and friends) from vercel.json.
+SITE_HEADERS = [(h['key'], h['value']) for r in json.load(open(os.path.join(ROOT, '..', 'vercel.json'))).get('headers', [])
+                if r['source'] == '/(.*)' for h in r['headers']]
+
 class H(http.server.SimpleHTTPRequestHandler):
     def __init__(self, *a, **k): super().__init__(*a, directory=ROOT, **k)
+    def end_headers(self):
+        for k, v in SITE_HEADERS: self.send_header(k, v)
+        super().end_headers()
     def send_head(self):
         p = self.path.split('?')[0].split('#')[0]
         if p.endswith('.html') and p != '/404.html':
