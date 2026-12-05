@@ -93,7 +93,7 @@
 <div class="card"><h4>The database sets the ceiling</h4><p>Full-text search ran at about 80 to 110 requests per second on every runtime. When Postgres is the bottleneck, the language barely matters: fix the query and the indexes first.</p></div>
 <div class="card"><h4>Memory follows the model</h4><p>The Go and Rust binaries stayed at 30 to 105 MB while serving thousands of requests per second. PHP sat at 170 to 310 MB.</p></div>
 <div class="card"><h4>Errors in the PHP runs</h4><p id="errnote">Classic PHP opens a new Postgres and Redis connection per request. On macOS the closed sockets pile up in TIME_WAIT and run out of ephemeral ports, which showed up as HTTP 500s on chart and options. Octane hit connection errors in the main run, but its re-run was clean (see the full table).</p></div>
-<div class="card"><h4>Version 0.2 frameworks</h4><p>Laravel for Go and Laravel for Rust are weeks old. Their numbers will move as they mature, and so may Laravel's. The freshness script on this site flags new releases so the page can be re-run.</p></div>
+<div class="card"><h4>Version 0.2 frameworks</h4><p>Laravel for Rust's first beta came out on 1 December 2026 and Laravel for Go's on 2 December; both were days old when this ran on v0.2. Their numbers will move as they mature, and so may Laravel's. The freshness script on this site flags new releases so the page can be re-run.</p></div>
 </div>
 </section>
 </div>
