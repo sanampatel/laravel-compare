@@ -78,7 +78,7 @@ kbd{font-family:var(--mono);font-size:12px;border:1px solid currentColor;border-
 .meter-l{font-size:13px;color:var(--muted)}
 
 .bar{position:sticky;top:56px;z-index:20;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding:12px 0;margin-bottom:8px;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center}
-.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .seg.scroll{flex-wrap:nowrap;max-width:100%;scrollbar-width:thin;padding-bottom:2px}
 .chip{flex:none;min-height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-size:14px;font-weight:500;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
 .chip:hover{border-color:var(--ink)}
@@ -86,7 +86,7 @@ kbd{font-family:var(--mono);font-size:12px;border:1px solid currentColor;border-
 .chip .dot{margin-right:0}
 .filter{flex:1 1 200px;max-width:320px;min-height:38px;border:1px solid var(--line);border-radius:10px;padding:0 12px;font-size:16px;background:var(--bg);color:var(--ink)}
 .filter:focus{border-color:var(--ink);outline:none}
-.lbl{font-size:13px;color:var(--muted);margin-right:2px}
+.lbl{font-size:13px;line-height:1;color:var(--muted);margin-right:6px;align-self:center;white-space:nowrap}
 
 .level{padding-top:64px}
 .level>header{display:grid;gap:14px;padding-bottom:24px;border-bottom:3px solid var(--ink)}
