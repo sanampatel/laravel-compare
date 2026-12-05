@@ -6,7 +6,7 @@ A side-by-side phrasebook for PHP and Laravel developers learning Go and Rust.
 - `frameworks.html`: Laravel vs the official Laravel for Go and Laravel for Rust, from install to deployment
 - `packages.html`: the most-used packages per need, with live version badges, plus the Laravel ecosystem mapped to Go and Rust
 - `benchmarks.html`: one real Laravel API ported to Laravel for Go and Laravel for Rust and load-tested (anonymised)
-- `toolkit.html`: Rosetta tables, a Laravel → Laravel for Go → Laravel for Rust command map, a CLI translator, gotchas, a roadmap, a stack chooser and resources
+- `toolkit.html`: Rosetta tables, a Laravel → Laravel for Go → Laravel for Rust command map, a CLI command map, gotchas, a roadmap, a stack chooser and resources
 
 Plain static HTML, CSS and JS. No build step, no npm.
 
