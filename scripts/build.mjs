@@ -84,6 +84,7 @@ for (const [file] of Object.entries(PAGES)) {
   let html = fs.readFileSync(path.join(ROOT, file), 'utf8');
   if (/data-page="(lang|fw|packages|tools|bench)"/.test(html)) html = prerender(html);
   html = html
+    .replace(/(href)="(favicon\.ico|apple-touch-icon\.png|site\.webmanifest)"/g, (_, a, u) => `${a}="/${u}"`)
     .replace(/(href|src)="((?:assets|data)\/[^"?#]+)"/g, (_, a, u) => `${a}="/${u}?v=${hash(u)}"`)
     .replace(/href="index\.html(#[^"]*)?"/g, (_, h) => `href="/${h || ''}"`)
     .replace(/href="(frameworks|packages|benchmarks|toolkit)\.html(#[^"]*)?"/g, (_, p, h) => `href="/${p}${h || ''}"`)
