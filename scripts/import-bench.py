@@ -34,14 +34,21 @@ for f in sorted(pathlib.Path(a.results).glob('*.json')):
     codes = d.get('statusCodeDistribution', {}) or {}
     ok = sum(v for k, v in codes.items() if str(k).startswith('2'))
     bad = sum(v for k, v in codes.items() if not str(k).startswith('2'))
-    errs = sum((d.get('errorDistribution') or {}).values())
+    # oha cancels the requests still in flight when the run's time is up ("aborted due to deadline",
+    # at most one per connection). Those are not failures, so they are kept apart from real client errors.
+    edist = d.get('errorDistribution') or {}
+    aborted = sum(v for k, v in edist.items() if 'deadline' in k)
+    errs = sum(v for k, v in edist.items() if 'deadline' not in k)
     mem = f.with_name(f'{scen}.{target}.mem.json')
     rss = json.loads(mem.read_text()).get('rss_mb') if mem.exists() else None
     ms = lambda v: round(v * 1000, 1) if v is not None else None
     secs.append(s.get('total') or 0)
     res.setdefault(scen, {})[target] = {
+        # ok_rps: successful (2xx) responses per second, the number the page compares.
+        # rps: everything oha sent per second, including non-2xx responses and errors.
+        'ok_rps': round(ok / s['total']) if s.get('total') else None,
         'rps': round(s['requestsPerSec']), 'p50': ms(p.get('p50')), 'p95': ms(p.get('p95')), 'p99': ms(p.get('p99')),
-        'max': ms(s.get('slowest')), 'ok': ok, 'bad': bad, 'err': errs, 'rss': rss,
+        'max': ms(s.get('slowest')), 'ok': ok, 'bad': bad, 'err': errs, 'aborted': aborted, 'rss': rss,
     }
 
 if not res:
