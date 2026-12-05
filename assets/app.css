@@ -11,7 +11,7 @@
 --mint:#b8f5d0;--mintd:light-dark(#0a7a47,#b8f5d0);
 --php:light-dark(#5f6bb0,#9aa5e6);--go:light-dark(#0090b5,#4fd2f0);--rust:light-dark(#c2481f,#ff9a73);
 --laravel:light-dark(#e0300a,#ff7a5c);--goravel:light-dark(#0090b5,#4fd2f0);--octane:light-dark(#3b2a8f,#c4b5ff);--lgo:light-dark(#0090b5,#4fd2f0);--lrust:light-dark(#c2481f,#ff9a73);--loco:light-dark(#c2481f,#ff9a73);
---kw:light-dark(#9c1f5a,#ff8fc0);--st:light-dark(#0a7038,#8ee6a8);--cm:light-dark(#767676,#8a8a8a);--nm:light-dark(#a75300,#ffb86b);
+--kw:light-dark(#9c1f5a,#ff8fc0);--st:light-dark(#0a7038,#8ee6a8);--cm:light-dark(#686868,#8a8a8a);--nm:light-dark(#a75300,#ffb86b);
 --ty:light-dark(#1b4ccc,#93b6ff);--fn:light-dark(#6a2cbd,#d4adff);--vr:light-dark(#0c6a88,#7fd6f0);
 --disp:"Space Grotesk",system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
