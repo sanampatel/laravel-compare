@@ -72,8 +72,8 @@ The layouts hold up: nothing overflows sideways at 390 px, and the filters, prog
     - Problem: With "Basics" selected, opening `#t-memory` shows that Advanced topic while the Basics chip stays pressed.
     - Fix: When the hash targets a hidden topic, switch the level filter to All and update `aria-pressed`.
     - Done when: The pressed chip always matches the topics on screen.
-- [ ] **P3-04 · The logo looks like a menu button (Decision needed)**  
-  _Status: decision needed (not changed)._
+- [x] **P3-04 · The logo looks like a menu button (Decision needed)**  
+  _Status: decided 2026-12-05: keep the logo. Won't fix._
     - Where: `.brand` SVG in the header.
     - Problem: Three stacked bars read as a hamburger icon, but tapping it just reloads the home page.
     - Fix: The owner picks a new mark, or the site gains a real menu.
