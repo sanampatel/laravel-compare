@@ -332,26 +332,41 @@ for (const r of PG.tools?.cli || []) index.push({ t: r.task, s: 'Toolkit · CLI 
 for (const g of PG.tools?.fwmap || []) for (const r of g.rows || []) index.push({ t: r.c, s: 'Toolkit · Framework map', u: `${href('toolkit.html')}#framework-map`, h: [r.c, r.laravel, r.lgo, r.lrust].join(' ').toLowerCase() });
 
 const pal = document.createElement('div');
-pal.className = 'pal'; pal.setAttribute('role', 'dialog'); pal.setAttribute('aria-label', 'Search');
-pal.innerHTML = '<div><input id="palq" type="search" placeholder="Search topics, packages, commands…" autocomplete="off" aria-label="Search everything"><ul id="palr"></ul><div class="hint">↑ ↓ to move · Enter to open · Esc to close</div></div>';
+pal.className = 'pal'; pal.setAttribute('role', 'dialog'); pal.setAttribute('aria-modal', 'true'); pal.setAttribute('aria-label', 'Search');
+pal.innerHTML = '<div><input id="palq" type="search" placeholder="Search topics, packages, commands…" autocomplete="off" aria-label="Search everything" role="combobox" aria-expanded="false" aria-controls="palr" aria-autocomplete="list"><ul id="palr" role="listbox" aria-label="Results"></ul><div class="hint" aria-hidden="true">↑ ↓ to move · Enter to open · Esc to close</div><div class="sr" id="palc" aria-live="polite"></div></div>';
 document.body.append(pal);
-let sel = 0, hits = [];
+let sel = 0, hits = [], lastFocus = null;
 const drawPal = () => {
   const w = $('#palq').value.toLowerCase().split(/\s+/).filter(Boolean);
   hits = (w.length ? index.filter(x => w.every(y => x.h.includes(y))) : index.slice(0, 0))
     .sort((a, b) => (b.t.toLowerCase().includes(w[0]) ? 1 : 0) - (a.t.toLowerCase().includes(w[0]) ? 1 : 0)).slice(0, 40);
   sel = Math.min(sel, Math.max(hits.length - 1, 0));
-  $('#palr').innerHTML = hits.length ? hits.map((x, i) => `<li><a href="${esc(x.u)}" class="${i === sel ? 'sel' : ''}">${esc(x.t)}<small>${esc(x.s)}</small></a></li>`).join('')
-    : `<li style="padding:14px 12px;color:var(--muted)">${w.length ? 'Nothing found. Try "struct", "queue", "serde" or "migration".' : 'Type to search ' + index.length + ' topics, packages and commands.'}</li>`;
+  $('#palr').innerHTML = hits.length ? hits.map((x, i) => `<li role="presentation"><a href="${esc(x.u)}" id="pal-o${i}" role="option" tabindex="-1" aria-selected="${i === sel}" class="${i === sel ? 'sel' : ''}">${esc(x.t)}<small>${esc(x.s)}</small></a></li>`).join('')
+    : `<li role="presentation" style="padding:14px 12px;color:var(--muted)">${w.length ? 'Nothing found. Try "struct", "queue", "serde" or "migration".' : 'Type to search ' + index.length + ' topics, packages and commands.'}</li>`;
+  const q = $('#palq');
+  q.setAttribute('aria-expanded', hits.length > 0);
+  if (hits.length) q.setAttribute('aria-activedescendant', 'pal-o' + sel); else q.removeAttribute('aria-activedescendant');
+  $('#palc').textContent = w.length ? `${hits.length === 40 ? '40 or more' : hits.length} result${hits.length === 1 ? '' : 's'}` : '';
   $('#palr .sel')?.scrollIntoView({ block: 'nearest' });
 };
-const openPal = () => { pal.classList.add('open'); $('#palq').value = ''; sel = 0; drawPal(); $('#palq').focus(); };
-const closePal = () => pal.classList.remove('open');
+// While the dialog is open the page behind it is inert, so focus cannot leave it.
+const behind = () => $$('body > :not(.pal):not(.toast)');
+const openPal = () => {
+  lastFocus = document.activeElement;
+  behind().forEach(el => { el.inert = true; });
+  pal.classList.add('open'); $('#palq').value = ''; sel = 0; drawPal(); $('#palq').focus();
+};
+const closePal = () => {
+  if (!pal.classList.contains('open')) return;
+  pal.classList.toggle('open', false); behind().forEach(el => { el.inert = false; });
+  if (lastFocus && lastFocus.focus) lastFocus.focus();
+};
 $('#palq').addEventListener('input', () => { sel = 0; drawPal(); });
 pal.addEventListener('click', e => { if (e.target === pal) closePal(); if (e.target.closest('a')) closePal(); });
 $('#palq').addEventListener('keydown', e => {
   if (e.key === 'ArrowDown') { sel = Math.min(sel + 1, hits.length - 1); drawPal(); e.preventDefault(); }
   if (e.key === 'ArrowUp') { sel = Math.max(sel - 1, 0); drawPal(); e.preventDefault(); }
+  if (e.key === 'Tab') e.preventDefault(); // the input is the only stop: the arrow keys move through results
   if (e.key === 'Enter' && hits[sel]) { closePal(); location.href = hits[sel].u; }
 });
 $$('[data-open-search]').forEach(b => b.addEventListener('click', openPal));
