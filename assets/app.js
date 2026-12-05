@@ -15,7 +15,9 @@ const editLink = (page, l, t) => {
   const body = `**Page:** ${where}\n**Topic:** ${t.title} (\`${t.id}\` in \`${file}\`)\n\n**What is wrong or missing?**\n\n\n**Source (docs link, release note or version):**\n`;
   return `${REPO}/issues/new?${new URLSearchParams({ title: `Correction: ${t.title} (${page === 'fw' ? 'Frameworks' : 'Languages'})`, body })}`;
 };
-const NAMES = { php: 'PHP', go: 'Go', rust: 'Rust', laravel: 'Laravel', lgo: 'Laravel for Go', lrust: 'Laravel for Rust', goravel: 'Goravel', loco: 'Loco', tip: 'Tip', warn: 'Watch out', both: 'Go + Rust', all: 'All three' };
+// Search words: lower case, and the longer product names ("Laravel for Go") find the official ones ("Laravel Go").
+const searchWords = s => String(s).toLowerCase().replace(/\blaravel for (go|rust)\b/g, 'laravel $1').split(/\s+/).filter(Boolean);
+const NAMES = { php: 'PHP', go: 'Go', rust: 'Rust', laravel: 'Laravel', lgo: 'Laravel Go', lrust: 'Laravel Rust', goravel: 'Goravel', loco: 'Loco', tip: 'Tip', warn: 'Watch out', both: 'Go + Rust', all: 'All three' };
 const COLS = {
   lang: [{ k: 'php', hl: 'php' }, { k: 'go', hl: 'go' }, { k: 'rust', hl: 'rust' }],
   fw: [{ k: 'laravel', hl: 'php' }, { k: 'lgo', hl: 'go' }, { k: 'lrust', hl: 'rust' }]
@@ -130,7 +132,7 @@ function renderRef(page) {
       const code = t.code?.[c.k] || '';
       codeStore.set(`${key}:${c.k}`, code);
       const run = (t.norun || []).includes(c.k) ? null : runLink(code, c.hl, page);
-      const since = t.since?.[c.k] ? `<span class="since" title="Needs ${esc(NAMES[c.k])} ${esc(t.since[c.k])} or newer">${esc(NAMES[c.k].replace('Laravel for ', ''))} ${esc(t.since[c.k])}+</span>` : '';
+      const since = t.since?.[c.k] ? `<span class="since" title="Needs ${esc(NAMES[c.k])} ${esc(t.since[c.k])} or newer">${esc(NAMES[c.k].replace('Laravel ', ''))} ${esc(t.since[c.k])}+</span>` : '';
       return `<section class="cell${c.k === active ? ' on' : ''}" data-col="${c.k}"><div class="ch"><span class="nm">${dot(c.k)}${NAMES[c.k]}${since}</span>`
         + `<button class="ibtn" type="button" data-copy="${key}:${c.k}">Copy</button>`
         + (run ? `<a class="ibtn" href="${esc(run.u)}" target="_blank" rel="noopener"${run.pre ? ` data-precopy="${key}:${c.k}"` : ''}>${run.t}</a>` : '')
@@ -205,7 +207,7 @@ function renderRef(page) {
     $('#hd').setAttribute('aria-pressed', hideDone);
     $('#wr').setAttribute('aria-pressed', wrapCode); document.body.classList.toggle('nowrap', !wrapCode);
     if (!vis.includes(active)) active = vis[0];
-    const words = q.toLowerCase().split(/\s+/).filter(Boolean);
+    const words = searchWords(q);
     let shown = 0;
     $$('.topic', main).forEach(a => {
       const ok = (lvl === 'all' || a.dataset.level === lvl) && words.every(w => a.dataset.hay.includes(w) || a.textContent.toLowerCase().includes(w)) && !(hideDone && done.has(a.dataset.key));
@@ -295,12 +297,12 @@ function renderPackages() {
       ${(c.rows || []).map(r => `<tr><th>${md(r.need)}</th><td data-l="PHP">${pkgHTML(r.php)}</td><td data-l="Go">${pkgHTML(r.go)}</td><td data-l="Rust">${pkgHTML(r.rust)}</td></tr>`).join('')}
       </tbody></table></div></section>`).join('')
     + `<section class="cat" id="laravel-map"><h2>Laravel ecosystem, mapped</h2><p>The closest built-in or library for each first-party Laravel product.</p>
-      <div class="scroll"><table class="tbl stack"><thead><tr><th>${dot('laravel')}Laravel</th><th>${dot('lgo')}Laravel for Go</th><th>${dot('lrust')}Laravel for Rust</th></tr></thead><tbody>
-      ${(PG.ecosystem || []).map(r => `<tr><th>${esc(r.laravel)}<span class="pk"><span class="d">${md(r.d || '')}</span></span></th><td data-l="Laravel for Go">${md(r.lgo || '')}${r.go ? `<span class="pk"><span class="d">Library: ${md(r.go)}</span></span>` : ''}</td><td data-l="Laravel for Rust">${md(r.lrust || '')}${r.rust ? `<span class="pk"><span class="d">Crate: ${md(r.rust)}</span></span>` : ''}</td></tr>`).join('')}
+      <div class="scroll"><table class="tbl stack"><thead><tr><th>${dot('laravel')}Laravel</th><th>${dot('lgo')}Laravel Go</th><th>${dot('lrust')}Laravel Rust</th></tr></thead><tbody>
+      ${(PG.ecosystem || []).map(r => `<tr><th>${esc(r.laravel)}<span class="pk"><span class="d">${md(r.d || '')}</span></span></th><td data-l="Laravel Go">${md(r.lgo || '')}${r.go ? `<span class="pk"><span class="d">Library: ${md(r.go)}</span></span>` : ''}</td><td data-l="Laravel Rust">${md(r.lrust || '')}${r.rust ? `<span class="pk"><span class="d">Crate: ${md(r.rust)}</span></span>` : ''}</td></tr>`).join('')}
       </tbody></table></div></section>
       <p class="empty" id="pnone" hidden>No packages match that filter.</p>`;
   $('#pq').addEventListener('input', e => {
-    const w = e.target.value.toLowerCase().split(/\s+/).filter(Boolean); let any = 0;
+    const w = searchWords(e.target.value); let any = 0;
     $$('tbody tr', main).forEach(tr => { const ok = w.every(x => tr.textContent.toLowerCase().includes(x)); tr.hidden = !ok; any += ok; });
     $$('.cat', main).forEach(s => { s.hidden = !$$('tbody tr', s).some(r => !r.hidden); });
     $('#pnone').hidden = any > 0;
@@ -319,10 +321,10 @@ function renderTools() {
       ${[['versions', 'Versions'], ['rosetta', 'Rosetta map'], ['framework-map', 'Framework map'], ['commands', 'CLI commands'], ['gotchas', 'Gotchas'], ['roadmap', 'Roadmap'], ['choose', 'Which one?'], ['resources', 'Resources']].map(([i, t]) => `<a class="chip" href="#${i}" style="text-decoration:none">${t}</a>`).join('')}</div></div>`
     + `<div id="versions" class="sec">${versionsHTML(['php', 'go', 'rust', 'laravel', 'lgo', 'lrust'], 'Versions this site covers')}</div>`
     + sec('rosetta', 'Rosetta map', 'The same idea in each language, one row per concept.', (T.rosetta || []).map(g => `<h3 style="margin:22px 0 4px">${esc(g.group)}</h3>` + table(['Concept', 'PHP', 'Go', 'Rust'], ['php', 'go', 'rust'], g.rows)).join(''))
-    + sec('framework-map', 'Laravel ↔ Laravel for Go ↔ Laravel for Rust', 'Where each Laravel habit lives in the other two frameworks.', (T.fwmap || []).map(g => `<h3 style="margin:22px 0 4px">${esc(g.group)}</h3>` + table(['Task', 'Laravel', 'Laravel for Go', 'Laravel for Rust'], ['laravel', 'lgo', 'lrust'], g.rows)).join(''))
+    + sec('framework-map', 'Laravel ↔ Laravel Go ↔ Laravel Rust', 'Where each Laravel habit lives in the other two frameworks.', (T.fwmap || []).map(g => `<h3 style="margin:22px 0 4px">${esc(g.group)}</h3>` + table(['Task', 'Laravel', 'Laravel Go', 'Laravel Rust'], ['laravel', 'lgo', 'lrust'], g.rows)).join(''))
     + sec('commands', 'CLI command map', 'Composer and PHP commands next to their Go and Cargo equivalents.', table(['Task', 'PHP', 'Go', 'Rust'], ['php', 'go', 'rust'], T.cli, 'task'))
     + sec('gotchas', 'Gotchas for PHP developers', 'The mistakes almost every PHP developer makes in the first month.', ['go', 'rust'].map(k => `<h3 style="margin:18px 0 10px">${dot(k)}${NAMES[k]}</h3><div class="grid2">${(T.gotchas || []).filter(g => g.k === k).map(g => `<div class="card"><h4>${md(g.t)}</h4><p>${md(g.d)}</p></div>`).join('')}</div>`).join(''))
-    + sec('roadmap', 'Roadmap from Laravel to Go and Rust', 'A paced path from zero to shipping a Laravel for Go or Laravel for Rust app, a few hours a week.', `<ol class="road">${(T.roadmap || []).map(r => `<li><div class="w">${esc(r.weeks)}</div><div><h3>${dot(r.k === 'both' ? 'all' : r.k)}${esc(r.title)}</h3><ul>${(r.items || []).map(i => `<li>${md(i)}</li>`).join('')}</ul>${r.build ? `<p class="b"><b>Build:</b> ${md(r.build)}</p>` : ''}</div></li>`).join('')}</ol>`)
+    + sec('roadmap', 'Roadmap from Laravel to Go and Rust', 'A paced path from zero to shipping a Laravel Go or Laravel Rust app, a few hours a week.', `<ol class="road">${(T.roadmap || []).map(r => `<li><div class="w">${esc(r.weeks)}</div><div><h3>${dot(r.k === 'both' ? 'all' : r.k)}${esc(r.title)}</h3><ul>${(r.items || []).map(i => `<li>${md(i)}</li>`).join('')}</ul>${r.build ? `<p class="b"><b>Build:</b> ${md(r.build)}</p>` : ''}</div></li>`).join('')}</ol>`)
     + sec('choose', 'Which one should I reach for?', 'Rules of thumb, not laws. Stay in Laravel unless a need pushes you out.', `<div class="scroll"><table class="tbl stack"><thead><tr><th>Need</th><th>Pick</th><th>Why</th></tr></thead><tbody>${(T.decide || []).map(d => `<tr><th>${md(d.need)}</th><td data-l="Pick"><span class="pick">${dot(d.pick)}${esc(NAMES[d.pick] || d.pick)}</span></td><td data-l="Why">${md(d.why)}</td></tr>`).join('')}</tbody></table></div>`)
     + sec('resources', 'Resources', 'Official docs, books, courses and playgrounds worth your time.', `<div class="seg" id="rk" style="margin-bottom:14px"><button type="button" class="chip" data-rk="all" aria-pressed="true">All</button>${kinds.map(k => `<button type="button" class="chip" data-rk="${esc(k)}" aria-pressed="false">${dot(k)}${esc(NAMES[k] || k)}</button>`).join('')}</div>
       <div class="grid2 res">${(T.resources || []).map(r => `<div class="card" data-k="${esc(r.k)}"><h3>${dot(r.k)}<a href="${esc(r.u)}" target="_blank" rel="noopener">${esc(r.t)}</a></h3><p><span class="meter-l">${esc(r.kind)}.</span> ${md(r.d || '')}</p></div>`).join('')}</div>`);
@@ -338,7 +340,7 @@ function renderTools() {
 function renderBench() {
   const main = $('#bench'); const runs = PG.bench?.runs; if (!main || !runs?.length) return;
   const run = runs.find(r => r.id === 'local-c50') || runs[0];
-  const T = [{ k: 'php', n: 'Laravel classic', c: 'php' }, { k: 'octane', n: 'Laravel Octane', c: 'octane' }, { k: 'go', n: 'Laravel for Go', c: 'go' }, { k: 'rust', n: 'Laravel for Rust', c: 'rust' }];
+  const T = [{ k: 'php', n: 'Laravel classic', c: 'php' }, { k: 'octane', n: 'Laravel Octane', c: 'octane' }, { k: 'go', n: 'Laravel Go', c: 'go' }, { k: 'rust', n: 'Laravel Rust', c: 'rust' }];
   const ORDER = ['status', 'options', 'quotes', 'chart', 'news', 'events', 'search'];
   const scen = ORDER.filter(s => run.results[s]).concat(Object.keys(run.results).filter(s => !ORDER.includes(s)));
   const R = run.results;
@@ -355,7 +357,7 @@ function renderBench() {
   const [gmin] = range('go'), [, rmax] = range('rust');
   if (isFinite(gmin) && isFinite(rmax)) $('#bh').textContent = `One Laravel API, rebuilt in Go and Rust: ${fx(gmin)}× to ${fx(rmax)}× the successful throughput of classic PHP`;
   const memR = t => { const v = scen.map(s => R[s][t]?.rss).filter(x => x != null); return `${Math.round(Math.min(...v))}–${Math.round(Math.max(...v))} MB`; };
-  $('#bstats').innerHTML = [['rust', 'Laravel for Rust'], ['go', 'Laravel for Go'], ['octane', 'Laravel Octane']].map(([t, n]) => { const [a, b] = range(t); return `<div class="stat"><b>${fx(a)}–${fx(b)}×</b><span>${dot(t)}${n} vs classic Laravel, successful requests per second on ${cpu.length} clean endpoints</span></div>`; }).join('')
+  $('#bstats').innerHTML = [['rust', 'Laravel Rust'], ['go', 'Laravel Go'], ['octane', 'Laravel Octane']].map(([t, n]) => { const [a, b] = range(t); return `<div class="stat"><b>${fx(a)}–${fx(b)}×</b><span>${dot(t)}${n} vs classic Laravel, successful requests per second on ${cpu.length} clean endpoints</span></div>`; }).join('')
     + `<div class="stat"><b>${memR('rust')}</b><span>${dot('rust')}Rust memory, against ${memR('php')} for classic PHP</span></div>`;
   $('#legend').innerHTML = T.map(t => `<span class="chip" style="cursor:default">${dot(t.c)}${t.n}</span>`).join('');
   const val = (v, m) => v == null ? null : m === 'rps' ? okr(v) : v[m];
@@ -412,7 +414,7 @@ pal.innerHTML = '<div><input id="palq" type="search" placeholder="Search topics,
 document.body.append(pal);
 let sel = 0, hits = [], lastFocus = null;
 const drawPal = () => {
-  const w = $('#palq').value.toLowerCase().split(/\s+/).filter(Boolean);
+  const w = searchWords($('#palq').value);
   hits = (w.length ? index.filter(x => w.every(y => x.h.includes(y))) : index.slice(0, 0))
     .sort((a, b) => (b.t.toLowerCase().includes(w[0]) ? 1 : 0) - (a.t.toLowerCase().includes(w[0]) ? 1 : 0)).slice(0, 40);
   sel = Math.min(sel, Math.max(hits.length - 1, 0));
@@ -469,7 +471,7 @@ if (nav && cur && nav.scrollWidth > nav.clientWidth) {
 }
 const V = PG.versions;
 if (V?.reviewed) {
-  const nm = { php: 'PHP', go: 'Go', rust: 'Rust', laravel: 'Laravel', lgo: 'Laravel for Go', lrust: 'Laravel for Rust' };
+  const nm = { php: 'PHP', go: 'Go', rust: 'Rust', laravel: 'Laravel', lgo: 'Laravel Go', lrust: 'Laravel Rust' };
   const list = Object.entries(V.latest || V.stack || {}).filter(([, v]) => v).map(([k, v]) => `${nm[k] || k} ${String(v).replace(/^go|^v/, '')}`).join(', ');
   const d = new Date(V.reviewed + 'T12:00:00');
   $$('[data-reviewed]').forEach(el => { el.textContent = `Last reviewed ${d.toLocaleDateString('en', { year: 'numeric', month: 'long', day: 'numeric' })}. Latest releases at that time: ${list}.`; });

@@ -85,10 +85,10 @@ const STACK = [
     notes: 'https://blog.rust-lang.org/releases/', affects: 'Languages page, Rust column' },
   { k: 'laravel', name: 'Laravel', get: () => latest.packagist('laravel/framework'), gh: 'laravel/framework',
     notes: 'https://github.com/laravel/framework/releases', upgrade: 'https://laravel.com/php/docs/upgrade', affects: 'Frameworks page, Laravel column; packages table' },
-  { k: 'lgo', name: 'Laravel for Go', get: () => latest.go('go.laravel.com'), gh: 'laravel/go-framework',
-    notes: 'https://github.com/laravel/go-framework/releases', upgrade: 'https://laravel.com/go/docs', affects: 'Frameworks page, Laravel for Go column; Benchmarks page (consider a re-run)' },
-  { k: 'lrust', name: 'Laravel for Rust', get: () => latest.crates('laravel-rust'), gh: 'laravel/rust-framework',
-    notes: 'https://github.com/laravel/rust-framework/releases', upgrade: 'https://laravel.com/rust/docs', affects: 'Frameworks page, Laravel for Rust column; Benchmarks page (consider a re-run)' }
+  { k: 'lgo', name: 'Laravel Go', get: () => latest.go('go.laravel.com'), gh: 'laravel/go-framework',
+    notes: 'https://github.com/laravel/go-framework/releases', upgrade: 'https://laravel.com/go/docs', affects: 'Frameworks page, Laravel Go column; Benchmarks page (consider a re-run)' },
+  { k: 'lrust', name: 'Laravel Rust', get: () => latest.crates('laravel-rust'), gh: 'laravel/rust-framework',
+    notes: 'https://github.com/laravel/rust-framework/releases', upgrade: 'https://laravel.com/rust/docs', affects: 'Frameworks page, Laravel Rust column; Benchmarks page (consider a re-run)' }
 ];
 
 // Feature releases (x.y.0) between the reviewed version and now, with links, so the report says what is new.

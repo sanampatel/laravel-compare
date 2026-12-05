@@ -1,7 +1,7 @@
 { const C = PG.C;
 PG.level('fw', {
   id: 'advanced', order: 3, title: 'Framework advanced',
-  blurb: 'Services, queues, events, realtime, caching, workflows and shipping to production. Most Laravel concepts carry over almost name for name, but Laravel for Go and Laravel for Rust run as one long-lived binary, so "per request" state, background work and deployment work differently from PHP-FPM.',
+  blurb: 'Services, queues, events, realtime, caching, workflows and shipping to production. Most Laravel concepts carry over almost name for name, but Laravel Go and Laravel Rust run as one long-lived binary, so "per request" state, background work and deployment work differently from PHP-FPM.',
   docs: [
     { k: 'laravel', t: 'Service container', u: 'https://laravel.com/php/docs/container' },
     { k: 'laravel', t: 'Queues', u: 'https://laravel.com/php/docs/queues' },
@@ -17,7 +17,7 @@ PG.level('fw', {
     {
       id: 'container-di',
       title: 'Service container & dependency injection',
-      why: 'Laravel resolves classes from a reflection-based container that service providers fill. Laravel for Go has no container: you build one `Services` struct at startup and read it back with `services.From(ctx)`. Laravel for Rust keeps a real container, but services are registered by type and injected as `Inject<T>` handler arguments.',
+      why: 'Laravel resolves classes from a reflection-based container that service providers fill. Laravel Go has no container: you build one `Services` struct at startup and read it back with `services.From(ctx)`. Laravel Rust keeps a real container, but services are registered by type and injected as `Inject<T>` handler arguments.',
       code: {
         laravel: C`
           <?php
@@ -1301,7 +1301,7 @@ PG.level('fw', {
     {
       id: 'deployment',
       title: 'Deployment',
-      why: 'A Laravel PHP deploy ships source code to PHP-FPM or Octane, with Forge, Cloud or a script running Composer, caches and migrations. A Laravel for Go or Rust deploy ships **one compiled binary** that is the web server, queue worker, scheduler and CLI in one, next to `public/` and `storage/`.',
+      why: 'A Laravel PHP deploy ships source code to PHP-FPM or Octane, with Forge, Cloud or a script running Composer, caches and migrations. A Laravel Go or Rust deploy ships **one compiled binary** that is the web server, queue worker, scheduler and CLI in one, next to `public/` and `storage/`.',
       code: {
         laravel: C`
           # Forge / your deploy script (Cloud runs the same build + deploy steps)

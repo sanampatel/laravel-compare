@@ -1,14 +1,14 @@
 { const C = PG.C;
 PG.level('fw', {
   id: 'basics', order: 1, title: 'Framework basics',
-  blurb: "Getting a project running and handling one request, from install to Artisan commands. Laravel for Go and Laravel for Rust keep the names you know (routes, middleware, `.env`, `laravel migrate`), but your app is a compiled, long-running binary: Go passes the request around as a `context.Context`, and Rust builds each handler argument with a typed extractor.",
+  blurb: "Getting a project running and handling one request, from install to Artisan commands. Laravel Go and Laravel Rust keep the names you know (routes, middleware, `.env`, `laravel migrate`), but your app is a compiled, long-running binary: Go passes the request around as a `context.Context`, and Rust builds each handler argument with a typed extractor.",
   docs: [
     { k: 'laravel', t: 'Laravel 13 installation', u: 'https://laravel.com/php/docs/installation' },
     { k: 'laravel', t: 'Request lifecycle', u: 'https://laravel.com/php/docs/lifecycle' },
-    { k: 'lgo', t: 'Laravel for Go docs', u: 'https://laravel.com/go/docs/installation' },
+    { k: 'lgo', t: 'Laravel Go docs', u: 'https://laravel.com/go/docs/installation' },
     { k: 'lgo', t: 'API reference (go.laravel.com)', u: 'https://pkg.go.dev/go.laravel.com' },
     { k: 'lgo', t: 'Source on GitHub', u: 'https://github.com/laravel/go-framework' },
-    { k: 'lrust', t: 'Laravel for Rust docs', u: 'https://laravel.com/rust/docs/installation' },
+    { k: 'lrust', t: 'Laravel Rust docs', u: 'https://laravel.com/rust/docs/installation' },
     { k: 'lrust', t: 'API reference (laravel-rust)', u: 'https://docs.rs/laravel-rust' },
     { k: 'lrust', t: 'Source on GitHub', u: 'https://github.com/laravel/rust-framework' },
   ],
@@ -494,7 +494,7 @@ PG.level('fw', {
         { k: 'lgo', t: "Errors are values: every fallible call returns `err`, and `return web.Fail(err)` lets Laravel render it (404 for a missing model, redirect-back or 422 for invalid input, 500 otherwise). The `*web.Request` is also a `context.Context`, so pass `r` to every query." },
         { k: 'lgo', t: "Group handlers by resource in one package (`handlers/posts`), so routes read `posts.Index`, `posts.Store`. Shared dependencies come from `services.From(r)`, not constructor injection." },
         { k: 'lrust', t: "`Valid<T>` and `Request` read the body, so only one of them is allowed and it must be the **last** argument (a wrong order fails with `this function can't handle requests`; add `#[debug_handler]` to see why). Every `#[laravel::input]` struct must say who may submit it (`anyone`, `authenticated` or an `authorize` function), or the handler does not compile." },
-        { k: 'tip', t: "New in Go 1.27: a method may declare its own type parameters, which is what makes `r.Validate[NewPost]()` and `r.Bind[T]()` possible. It is one reason Laravel for Go needs Go 1.27; on older Go you would write a generic function instead." },
+        { k: 'tip', t: "New in Go 1.27: a method may declare its own type parameters, which is what makes `r.Validate[NewPost]()` and `r.Bind[T]()` possible. It is one reason Laravel Go needs Go 1.27; on older Go you would write a generic function instead." },
       ],
       docs: [
         { k: 'laravel', t: 'Controllers', u: 'https://laravel.com/php/docs/controllers' },
@@ -981,7 +981,7 @@ PG.level('fw', {
       notes: [
         { k: 'lgo', t: "The `ctx` passed to `Run` carries the app like `r` does in a handler, so `db`, `config.From(ctx)` and `services.From(ctx)` all work. Generators in v0.2: `make:command`, `make:job` and `make:migration`. Commands you write by hand must be added to `commands.All`." },
         { k: 'lrust', t: "Doc comments become the `list` and `--help` text, and the Rust type decides parsing (`Option<T>` optional, `Vec<T>` repeated, `bool` + `#[arg(long)]` a switch). Commands are discovered by attribute, so there is no list to update, only the `mod` line." },
-        { k: 'warn', t: "Laravel for Rust v0.2 documents only one generator, `make:migration`. There is no `make:command`, `make:model` or `make:controller`; create the file by hand and declare its module." },
+        { k: 'warn', t: "Laravel Rust v0.2 documents only one generator, `make:migration`. There is no `make:command`, `make:model` or `make:controller`; create the file by hand and declare its module." },
         { k: 'tip', t: "Same as Artisan: `laravel list`, `laravel help <cmd>`, `-q`/`-v` verbosity, prompts, progress bars and a scheduler. Without the CLI, run `go run . route:list` or `cargo run -- route:list`." },
       ],
       docs: [

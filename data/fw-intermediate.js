@@ -1,7 +1,7 @@
 { const C = PG.C;
 PG.level('fw', {
   id: 'intermediate', order: 2, title: 'Framework intermediate',
-  blurb: "Validation, the database, models, auth and the rest of a typical CRUD app. Laravel for Go and Laravel for Rust keep Laravel's vocabulary (form requests, Eloquent-style models, policies, factories, disks) but replace magic with types: input is a struct, relationships are typed fields that never lazy-load, and migrations only run forward.",
+  blurb: "Validation, the database, models, auth and the rest of a typical CRUD app. Laravel Go and Laravel Rust keep Laravel's vocabulary (form requests, Eloquent-style models, policies, factories, disks) but replace magic with types: input is a struct, relationships are typed fields that never lazy-load, and migrations only run forward.",
   docs: [
     { k: 'laravel', t: 'Validation', u: 'https://laravel.com/php/docs/validation' },
     { k: 'laravel', t: 'Eloquent ORM', u: 'https://laravel.com/php/docs/eloquent' },
