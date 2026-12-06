@@ -47,12 +47,24 @@ releases, package major bumps and dead links. A GitHub Action runs it monthly an
 
 ## Contributing
 
-This is an open-source project and pull requests are welcome. See `CONTRIBUTING.md`.
+This is an open-source project and contributions are welcome.
+
+- **Found a mistake?** Use **Suggest an edit** under any topic on the site, or open a [content correction](https://github.com/sanampatel/laravel-compare/issues/new?template=correction.yml).
+- **Something broken?** Open a [site bug](https://github.com/sanampatel/laravel-compare/issues/new?template=bug.yml).
+- **Have an idea?** Open a [suggestion](https://github.com/sanampatel/laravel-compare/issues/new?template=suggestion.yml).
+- **Want to fix it yourself?** Read [CONTRIBUTING.md](CONTRIBUTING.md) for the local setup, the checks to run, the commit format and how pull requests are reviewed.
+
+Please follow the [Code of Conduct](CODE_OF_CONDUCT.md), and report security problems privately as described in [SECURITY.md](SECURITY.md).
 
 ## Deploy
 
-- **Netlify:** connect the repo. `netlify.toml` publishes the root folder with no build command.
-- **Vercel:** import the repo with Framework Preset "Other", no build command, output directory `.`.
+Both hosts build with `node scripts/build.mjs` (no npm install) and serve `dist/`. The settings, cache rules
+and security headers are in `vercel.json` and `netlify.toml`, so importing the repository is enough:
+
+- **Vercel:** import the repo; it reads `vercel.json` (Framework Preset "Other").
+- **Netlify:** connect the repo; it reads `netlify.toml`.
+
+Every push to `main` deploys. Pull requests get a preview deployment where the host supports it.
 
 ## Licence
 
