@@ -798,7 +798,7 @@ PG.level('lang', {
         { k: 'go', t: 'Tour: zero values', u: 'https://go.dev/tour/basics/12' },
         { k: 'rust', t: 'std::option', u: 'https://doc.rust-lang.org/std/option/' },
       ],
-      tags: ['null', 'nil', 'option', 'some', 'none', 'nullsafe', '?->', 'zero value', 'if let'],
+      tags: ['null', 'nil', 'option', 'some', 'none', 'nullsafe', '?->', 'zero value', 'if let', 'new(expr)'],
     },
     {
       id: 'io-basics',

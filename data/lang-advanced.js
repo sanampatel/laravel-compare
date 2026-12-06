@@ -288,7 +288,7 @@ PG.level('lang', {
         { k: 'go', t: 'Tour: concurrency', u: 'https://go.dev/tour/concurrency/1' },
         { k: 'rust', t: 'Book 16: fearless concurrency', u: 'https://doc.rust-lang.org/book/ch16-00-concurrency.html' },
       ],
-      tags: ['goroutine', 'go func', 'channel', 'chan', 'WaitGroup', 'thread', 'spawn', 'mpsc', 'pcntl_fork', 'parallel', 'Send', 'Sync'],
+      tags: ['goroutine', 'go func', 'channel', 'chan', 'WaitGroup', 'wg.Go', 'thread', 'spawn', 'mpsc', 'pcntl_fork', 'parallel', 'Send', 'Sync'],
     },
     {
       id: 'async', norun: ['php'], // needs packages, files, a database or a server: no playground button
@@ -752,7 +752,7 @@ PG.level('lang', {
         { k: 'go', t: 'package reflect', u: 'https://pkg.go.dev/reflect' },
         { k: 'rust', t: 'Rust by Example: macros', u: 'https://doc.rust-lang.org/rust-by-example/macros.html' },
       ],
-      tags: ['attribute', 'reflection', 'struct tag', 'reflect', 'go generate', 'macro', 'derive', 'proc macro', 'serde'],
+      tags: ['attribute', 'reflection', 'struct tag', 'reflect', 'reflect.Type.Fields', 'go generate', 'macro', 'derive', 'proc macro', 'serde'],
     },
     {
       id: 'standard-traits',

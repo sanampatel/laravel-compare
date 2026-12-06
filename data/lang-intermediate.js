@@ -514,7 +514,7 @@ PG.level('lang', {
         { k: 'go', t: 'Blog: working with errors', u: 'https://go.dev/blog/go1.13-errors' },
         { k: 'rust', t: 'Book 9.2 Result', u: 'https://doc.rust-lang.org/book/ch09-02-recoverable-errors-with-result.html' },
       ],
-      tags: ['exception', 'try', 'catch', 'throw', 'error', 'result', '?', 'panic', 'thiserror', 'anyhow'],
+      tags: ['exception', 'try', 'catch', 'throw', 'error', 'result', '?', 'panic', 'thiserror', 'anyhow', 'errors.AsType'],
     },
     {
       id: 'modules', norun: ['rust'], // needs packages, files, a database or a server: no playground button
