@@ -12,8 +12,8 @@ const REPO = 'https://github.com/sanampatel/laravel-compare';
 const editLink = (page, l, t) => {
   const file = `data/${page}-${['basics', 'intermediate', 'advanced'][(l.order || 1) - 1]}.js`;
   const where = `https://compare.laravelfanboy.com/${page === 'fw' ? 'frameworks' : ''}#t-${t.id}`;
-  const body = `**Page:** ${where}\n**Topic:** ${t.title} (\`${t.id}\` in \`${file}\`)\n\n**What is wrong or missing?**\n\n\n**Source (docs link, release note or version):**\n`;
-  return `${REPO}/issues/new?${new URLSearchParams({ title: `Correction: ${t.title} (${page === 'fw' ? 'Frameworks' : 'Languages'})`, body })}`;
+  // Opens the "Content correction" issue form (.github/ISSUE_TEMPLATE/correction.yml) with its fields filled in.
+  return `${REPO}/issues/new?${new URLSearchParams({ template: 'correction.yml', title: `Correction: ${t.title} (${page === 'fw' ? 'Frameworks' : 'Languages'})`, page: where, topic: `${t.title} (\`${t.id}\` in \`${file}\`)` })}`;
 };
 // Search words: lower case, and the longer product names ("Laravel for Go") find the official ones ("Laravel Go").
 const searchWords = s => String(s).toLowerCase().replace(/\blaravel for (go|rust)\b/g, 'laravel $1').split(/\s+/).filter(Boolean);
