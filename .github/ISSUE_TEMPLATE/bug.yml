@@ -1,0 +1,40 @@
+name: Site bug
+description: Something on the site doesn't work or looks broken (layout, search, filters, links, accessibility).
+title: "Bug: "
+labels: ["bug"]
+body:
+  - type: input
+    id: url
+    attributes:
+      label: Page address
+      placeholder: https://compare.laravelfanboy.com/packages
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open the page on a phone
+        2. Tap "Search"
+        3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected, and what happened instead
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser, device and screen width
+      placeholder: Safari 26 on iPhone, 390 px; or Chrome 140 on macOS, 1440 px
+    validations:
+      required: true
+  - type: textarea
+    id: extra
+    attributes:
+      label: Screenshots or console errors
+      description: Drag images in here. For a script error, copy the message from the browser console.

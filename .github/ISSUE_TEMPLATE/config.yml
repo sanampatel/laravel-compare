@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security problem
+    url: https://github.com/sanampatel/laravel-compare/security/advisories/new
+    about: Please report security issues privately, not in a public issue. See SECURITY.md.
+  - name: How to contribute
+    url: https://github.com/sanampatel/laravel-compare/blob/main/CONTRIBUTING.md
+    about: Local setup, the checks to run and how pull requests are reviewed.

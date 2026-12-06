@@ -1,0 +1,56 @@
+name: Content correction
+description: A snippet, note, version or link on the site is wrong or out of date.
+title: "Correction: "
+labels: ["content"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping keep the site accurate. The "Suggest an edit" link under each topic fills in the page and topic for you.
+        Please link an official source (docs page, release notes, RFC or changelog): corrections are checked against it before they go in.
+  - type: input
+    id: page
+    attributes:
+      label: Page and topic link
+      description: The address of the topic, e.g. https://compare.laravelfanboy.com/#t-errors
+      placeholder: https://compare.laravelfanboy.com/frameworks#t-queues
+    validations:
+      required: true
+  - type: input
+    id: topic
+    attributes:
+      label: Topic
+      description: Topic title, and the data file if you know it.
+      placeholder: Error handling (`errors` in `data/lang-intermediate.js`)
+  - type: dropdown
+    id: column
+    attributes:
+      label: Which column?
+      multiple: true
+      options:
+        - PHP / Laravel
+        - Go / Laravel Go
+        - Rust / Laravel Rust
+        - Notes or intro text
+        - Docs links
+        - Versions
+  - type: textarea
+    id: problem
+    attributes:
+      label: What is wrong or missing?
+      description: Quote the current text or code, and say what it should be.
+    validations:
+      required: true
+  - type: textarea
+    id: source
+    attributes:
+      label: Official source
+      description: Link the docs page, release note or changelog that shows the correct behaviour, and the version it applies to.
+    validations:
+      required: true
+  - type: checkboxes
+    id: pr
+    attributes:
+      label: Pull request
+      options:
+        - label: I would like to open a pull request for this myself.
