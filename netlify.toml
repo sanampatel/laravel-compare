@@ -27,8 +27,9 @@
   status = 301
   force = true
 
-# Clean URLs, as on the old host: /frameworks.html and /frameworks/ both go to /frameworks.
-# Netlify serves /frameworks from frameworks.html itself (pretty URLs).
+# Clean URLs, as on the old host: /frameworks.html goes to /frameworks. Netlify serves /frameworks from
+# frameworks.html and redirects /frameworks/ itself. Don't add trailing-slash rules: Netlify ignores the
+# trailing slash when matching, so "/frameworks/" would also match /frameworks and loop.
 [[redirects]]
   from = "/index.html"
   to = "/"
@@ -40,17 +41,7 @@
   status = 301
   force = true
 [[redirects]]
-  from = "/frameworks/"
-  to = "/frameworks"
-  status = 301
-  force = true
-[[redirects]]
   from = "/packages.html"
-  to = "/packages"
-  status = 301
-  force = true
-[[redirects]]
-  from = "/packages/"
   to = "/packages"
   status = 301
   force = true
@@ -60,17 +51,7 @@
   status = 301
   force = true
 [[redirects]]
-  from = "/benchmarks/"
-  to = "/benchmarks"
-  status = 301
-  force = true
-[[redirects]]
   from = "/toolkit.html"
-  to = "/toolkit"
-  status = 301
-  force = true
-[[redirects]]
-  from = "/toolkit/"
   to = "/toolkit"
   status = 301
   force = true
