@@ -58,13 +58,13 @@ Please follow the [Code of Conduct](CODE_OF_CONDUCT.md), and report security pro
 
 ## Deploy
 
-Both hosts build with `node scripts/build.mjs` (no npm install) and serve `dist/`. The settings, cache rules
-and security headers are in `vercel.json` and `netlify.toml`, so importing the repository is enough:
+The live site, compare.laravelfanboy.com, is hosted on **Netlify** (site `polyglot-artisan`). Every push to
+`main` deploys, and pull requests get a deploy preview. Netlify builds with `node scripts/build.mjs` (no npm
+install) and serves `dist/`. The cache rules, security headers and redirects are in `netlify.toml`.
+polyglot.laravelfanboy.com redirects to the main address.
 
-- **Vercel:** import the repo; it reads `vercel.json` (Framework Preset "Other").
-- **Netlify:** connect the repo; it reads `netlify.toml`.
-
-Every push to `main` deploys. Pull requests get a preview deployment where the host supports it.
+`vercel.json` holds the same settings for Vercel, which hosted the site until December 2026. It's kept as a
+fallback host, and `scripts/serve.py` reads its headers for local previews.
 
 ## Licence
 
