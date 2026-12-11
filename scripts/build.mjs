@@ -50,7 +50,7 @@ function prerender(html) {
     IntersectionObserver: class { observe() {} }, history: { replaceState: noop }, URLSearchParams, console,
   };
   vm.createContext(ctx);
-  const scripts = [...html.matchAll(/<script[^>]*\ssrc="([^"]+)"/g)].map(m => m[1].split('?')[0]);
+  const scripts = [...html.matchAll(/<script[^>]*\ssrc="([^"]+)"/g)].map(m => m[1].split('?')[0]).filter(s => !/^https?:/.test(s)); // skip third-party scripts such as analytics
   for (const s of scripts) vm.runInContext(fs.readFileSync(path.join(ROOT, s), 'utf8') + (s.endsWith('_core.js') ? '\nPG = window.PG;' : ''), ctx, { filename: s });
   for (const [sel, { k, v }] of Object.entries(captured)) {
     if (!sel.startsWith('#')) continue;
