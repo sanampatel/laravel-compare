@@ -78,7 +78,7 @@
 </tbody></table></div>
 <div class="grid2" style="margin-top:18px">
 <div class="card"><h3>Same instance, same settings</h3><p>Both ran on Laravel Cloud's 512 MB flex instance with hibernation on, against the same Postgres and Redis. PHP was 8.5 without Octane. CPU and memory are Cloud's figures for the web instance, as a share of that instance; the MB values are worked out from 512 MB.</p></div>
-<div class="card"><h3>Less to run besides the web instance</h3><p>The PHP app also kept a separate, always-awake 1 GB worker for its Horizon queue. The Rust app runs its scheduler and jobs inside the web instance, so the numbers above include that work and the worker is gone.</p></div>
+<div class="card"><h3>The web instance only</h3><p>These figures cover the web instance, the one Laravel Cloud reports for both apps. The Rust instance also runs the app's scheduler and its jobs, so its numbers include that work.</p></div>
 <div class="card"><h3>Not a controlled test</h3><p>These are two different weeks of real traffic, not the same load at the same time. Request volume was similar. Cloud's metrics here have no response times, so this shows cost and headroom, not speed: the load test above covers speed.</p></div>
 <div class="card"><h3>The port dropped a few extras</h3><p>The Rust version left out Horizon, an MCP server and AI-generated news summaries. Some of PHP's CPU and memory went to those, so part of the gap is less work, not only a lighter runtime.</p></div>
 </div>
